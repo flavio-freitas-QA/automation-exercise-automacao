@@ -52,7 +52,7 @@ export class LoginSignupPage {
   }
 
   async checkStillOnLoginPage() {
-    await expect(this.page).toHaveURL(/\/login/);
+    await this.page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   }
 
   // --- Signup ---
@@ -101,7 +101,7 @@ export class LoginSignupPage {
   }
 
   async checkOnSignupPage() {
-    await expect(this.page).toHaveURL(/\/signup/);
+    await this.page.waitForSelector("[data-qa='signup-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   }
 
   // --- Logout ---

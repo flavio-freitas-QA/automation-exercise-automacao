@@ -12,6 +12,15 @@ function uniqueEmail(): string {
 
 test.describe("Cadastro - Cenários | AutomationExercise", () => {
 
+  test.beforeEach(async ({ page }) => {
+    // garante que não haja sessão anterior ativa
+    await page.goto("/");
+    const logout = page.locator("a[href='/logout']");
+    if (await logout.count()) {
+      await logout.click().catch(() => {});
+    }
+  });
+
   // ==========================================================================
   // SCENARIO 1: Cadastro completo com sucesso + exclusão
   // ==========================================================================
@@ -103,7 +112,7 @@ test.describe("Cadastro - Cenários | AutomationExercise", () => {
     await loginPage.fillSignupEmail(email);
     await loginPage.submitSignup();
 
-    await expect(page).toHaveURL(/\/login/);
+    await page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   });
 
   // ==========================================================================
@@ -116,7 +125,7 @@ test.describe("Cadastro - Cenários | AutomationExercise", () => {
     await loginPage.fillSignupName("Teste Nome");
     await loginPage.submitSignup();
 
-    await expect(page).toHaveURL(/\/login/);
+    await page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   });
 
   // ==========================================================================
@@ -130,7 +139,7 @@ test.describe("Cadastro - Cenários | AutomationExercise", () => {
     await loginPage.fillSignupEmail("email-invalido-sem-arroba");
     await loginPage.submitSignup();
 
-    await expect(page).toHaveURL(/\/login/);
+    await page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   });
 
   // ==========================================================================

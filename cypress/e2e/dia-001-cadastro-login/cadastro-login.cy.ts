@@ -104,8 +104,8 @@ describe("Day 001 - Cadastro e Login | AutomationExercise", () => {
     LoginSignupPage.fillSignupEmail(email);
     LoginSignupPage.submitSignup();
 
-    // HTML5 validation deve impedir o submit — a URL não deve conter /signup
-    cy.url().should("include", "/login");
+    // HTML5 validation deve impedir o submit — permanece na página de login
+    LoginSignupPage.checkStillOnLoginPage();
   });
 
   // ==========================================================================
@@ -116,8 +116,8 @@ describe("Day 001 - Cadastro e Login | AutomationExercise", () => {
     LoginSignupPage.fillSignupName("Teste Nome");
     LoginSignupPage.submitSignup();
 
-    // HTML5 validation deve impedir o submit — a URL não deve conter /signup
-    cy.url().should("include", "/login");
+    // HTML5 validation deve impedir o submit — permanece na página de login
+    LoginSignupPage.checkStillOnLoginPage();
   });
 
   // ==========================================================================
@@ -130,7 +130,7 @@ describe("Day 001 - Cadastro e Login | AutomationExercise", () => {
     LoginSignupPage.submitSignup();
 
     // HTML5 validation (type="email") deve impedir o submit
-    cy.url().should("include", "/login");
+    LoginSignupPage.checkStillOnLoginPage();
   });
 
   // ==========================================================================

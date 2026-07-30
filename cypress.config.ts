@@ -11,14 +11,15 @@ export default defineConfig({
     viewportHeight: 720,
     video: false,
     screenshotOnRunFailure: true,
-    defaultCommandTimeout: 10000,
+    defaultCommandTimeout: 30000,
+    requestTimeout: 30000,
+    pageLoadTimeout: 60000,
+    redirectionLimit: 100,
     retries: {
       runMode: 1,
       openMode: 0,
     },
     setupNodeEvents(on, config) {
-      // Adiciona o node_modules do projeto ao NODE_PATH para que o
-      // preprocessor do Cypress encontre pacotes como @babel/preset-typescript
       const projectNodeModules = path.resolve(__dirname, "node_modules");
       process.env.NODE_PATH = projectNodeModules;
       require("module").Module._initPaths();

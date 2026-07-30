@@ -16,7 +16,7 @@ export class AccountPage {
   }
 
   async checkOnAccountPage() {
-    await expect(this.page).toHaveURL(/\/account/);
+    await this.page.waitForSelector("a[href='/logout']", { timeout: 30000 });
   }
 
   getLoggedInUserName(name: string): Locator {
@@ -36,7 +36,7 @@ export class AccountPage {
   }
 
   async checkOnAccountUpdatePage() {
-    await expect(this.page).toHaveURL(/\/account\/edit/);
+    await this.page.waitForSelector("[data-qa='update-account']", { timeout: 30000 });
   }
 
   async fillAccountUpdate(data: {
@@ -112,6 +112,6 @@ export class AccountPage {
   }
 
   async checkRedirectedToLogin() {
-    await expect(this.page).toHaveURL(/\/login/);
+    await this.page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   }
 }

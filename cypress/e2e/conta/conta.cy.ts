@@ -44,10 +44,9 @@ describe("Conta Autenticada - Gerenciamento | AutomationExercise", () => {
     // Acessa a página de edição de conta (se existir)
     AccountPage.visitAccountUpdate();
 
-    // Verifica se a página de edição existe
-    cy.url().then((url) => {
-      if (url.includes("/account/edit")) {
-        // Página de edição existe — preenche com dados atualizados
+    // Verifica se o formulário de edição está presente e só então tenta atualizar
+    cy.get('body').then(($body) => {
+      if ($body.find("[data-qa='update-account']").length) {
         AccountPage.fillAccountUpdate({
           firstName: this.account.updatedAccount.firstName,
           lastName: this.account.updatedAccount.lastName,
@@ -61,7 +60,6 @@ describe("Conta Autenticada - Gerenciamento | AutomationExercise", () => {
         AccountPage.submitAccountUpdate();
         AccountPage.getAccountUpdatedMessage().should("be.visible");
       } else {
-        // Se não existir página de edição, registra como informação
         cy.log("Página de edição de conta não disponível neste site");
       }
     });
@@ -108,8 +106,7 @@ describe("Conta Autenticada - Gerenciamento | AutomationExercise", () => {
     // Tenta acessar a página de conta sem estar logado
     AccountPage.visit();
 
-    // Deve ser redirecionado para a página de login
-    // (ou permanecer na página de login se for bloqueado)
-    cy.url().should("include", "/login");
+    // Deve ser redirecionado (ou permanecer) na página de login
+    LoginSignupPage.checkStillOnLoginPage();
   });
 });

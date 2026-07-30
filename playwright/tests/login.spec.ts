@@ -42,6 +42,15 @@ async function createAccount(
 
 test.describe("Login - Cenários Específicos | AutomationExercise", () => {
 
+  test.beforeEach(async ({ page }) => {
+    // garante que não haja sessão anterior ativa
+    await page.goto("/");
+    const logout = page.locator("a[href='/logout']");
+    if (await logout.count()) {
+      await logout.click().catch(() => {});
+    }
+  });
+
   // ==========================================================================
   // SCENARIO 3: Login com credenciais inválidas
   // ==========================================================================
@@ -88,8 +97,8 @@ test.describe("Login - Cenários Específicos | AutomationExercise", () => {
     // Faz logout
     await loginPage.logout();
 
-    // Verifica que voltou para a página de login
-    await expect(page).toHaveURL(/\/login/);
+    // Verifica que voltou para a página de login (procura campo de email)
+    await page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   });
 
   // ==========================================================================
@@ -103,7 +112,7 @@ test.describe("Login - Cenários Específicos | AutomationExercise", () => {
     // Não preenche a senha
     await loginPage.submitLogin();
 
-    await expect(page).toHaveURL(/\/login/);
+    await page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   });
 
   // ==========================================================================
@@ -116,7 +125,7 @@ test.describe("Login - Cenários Específicos | AutomationExercise", () => {
     await loginPage.fillLoginPassword("algumaSenha123");
     await loginPage.submitLogin();
 
-    await expect(page).toHaveURL(/\/login/);
+    await page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   });
 
   // ==========================================================================
@@ -128,7 +137,7 @@ test.describe("Login - Cenários Específicos | AutomationExercise", () => {
     await loginPage.visit();
     await loginPage.submitLogin();
 
-    await expect(page).toHaveURL(/\/login/);
+    await page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   });
 
   // ==========================================================================

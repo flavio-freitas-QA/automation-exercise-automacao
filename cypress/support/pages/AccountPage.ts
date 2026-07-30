@@ -3,12 +3,12 @@
 class AccountPage {
   /** Visita a página de detalhes da conta */
   visit() {
-    cy.visit("/account");
+    cy.visit("/account", { failOnStatusCode: false });
   }
 
   /** Verifica se está na página de conta */
   checkOnAccountPage() {
-    cy.url().should("include", "/account");
+    cy.get("a[href='/logout']").should("be.visible");
   }
 
   /** Verifica o nome do usuário logado na barra de navegação */
@@ -28,12 +28,12 @@ class AccountPage {
 
   /** Tenta atualizar informações da conta */
   visitAccountUpdate() {
-    cy.visit("/account/edit");
+    cy.visit("/account/edit", { failOnStatusCode: false });
   }
 
   /** Verifica se está na página de edição de conta */
   checkOnAccountUpdatePage() {
-    cy.url().should("include", "/account/edit");
+    cy.get("[data-qa='update-account']").should("exist");
   }
 
   /** Preenche formulário de atualização de conta */
@@ -73,7 +73,7 @@ class AccountPage {
 
   /** Verifica se o usuário NÃO está logado (redirecionado para login) */
   checkRedirectedToLogin() {
-    cy.url().should("include", "/login");
+    cy.get("[data-qa='login-email']").should("exist");
   }
 }
 

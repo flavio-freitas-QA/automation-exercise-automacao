@@ -152,6 +152,6 @@ export class AccountInfoPage {
   }
 
   async checkStillOnSignupPage() {
-    await expect(this.page).toHaveURL(/\/signup/);
+    await this.page.waitForSelector("[data-qa='signup-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   }
 }

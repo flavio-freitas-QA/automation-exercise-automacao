@@ -77,7 +77,7 @@ describe("Login - Cenários Específicos | AutomationExercise", () => {
     LoginSignupPage.logout();
 
     // Verifica que voltou para a página de login
-    cy.url().should("include", "/login");
+    LoginSignupPage.checkStillOnLoginPage();
     // O link de logout não deve mais estar visível
     cy.get("a[href='/logout']").should("not.exist");
   });

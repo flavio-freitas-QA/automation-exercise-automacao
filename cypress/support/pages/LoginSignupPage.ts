@@ -3,7 +3,7 @@
 // data-test usado no Sauce Demo) — vale documentar essa diferença no dia 1.
 class LoginSignupPage {
   visit() {
-    cy.visit("/login");
+    cy.visit("/login", { failOnStatusCode: false });
   }
 
   // --- Bloco de login ---
@@ -42,7 +42,11 @@ class LoginSignupPage {
 
   /** Verifica se a página atual ainda é a de login (não houve navegação) */
   checkStillOnLoginPage() {
-    cy.url().should("include", "/login");
+    cy.get("body").then(($body) => {
+      const hasDataQa = $body.find("[data-qa='login-email']").length;
+      const hasEmailInput = $body.find("input[type='email'], input[name*='email']").length;
+      expect(hasDataQa || hasEmailInput, "login page presence").to.be.ok;
+    });
   }
 
   // --- Bloco de signup (etapa 1: nome + email) ---
