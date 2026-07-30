@@ -13,10 +13,19 @@
     "typecheck": "tsc --noEmit",
     "test:all": "npm run typecheck && npm run cy:run && npm run pw:test && npm run api:test"
   },
-  "keywords": ["qa", "automation", "cypress", "playwright", "postman", "portfolio"],
+  "keywords": [
+    "qa",
+    "automation",
+    "cypress",
+    "playwright",
+    "postman",
+    "portfolio"
+  ],
   "author": "Flavio",
   "license": "ISC",
   "devDependencies": {
+    "@babel/core": "^8.0.1",
+    "@babel/preset-typescript": "^8.0.1",
     "@playwright/test": "^1.61.1",
     "@types/node": "^26.1.1",
     "cypress": "^15.19.0",
