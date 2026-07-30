@@ -1,0 +1,22 @@
+{
+  "validAccount": {
+    "name": "Flavio QA Portfolio",
+    "password": "SenhaForte123!",
+    "day": "15",
+    "month": "June",
+    "year": "1998",
+    "firstName": "Flavio",
+    "lastName": "Freitas",
+    "address": "Rua de Testes, 123",
+    "country": "Brazil",
+    "state": "Sao Paulo",
+    "city": "Jales",
+    "zipcode": "15700000",
+    "mobileNumber": "11999999999"
+  },
+  "existingAccountEmail": "email_ja_cadastrado_para_teste@example.com",
+  "invalidLogin": {
+    "email": "usuario_que_nao_existe@example.com",
+    "password": "qualquerSenha123"
+  }
+}

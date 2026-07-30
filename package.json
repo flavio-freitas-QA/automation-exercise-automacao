@@ -1,0 +1,26 @@
+{
+  "name": "automation-exercise-automacao",
+  "version": "1.0.0",
+  "description": "Portfólio de automação de testes sobre o AutomationExercise (e-commerce com API própria), com Cypress, Playwright e Postman.",
+  "main": "index.js",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "pw:test": "playwright test",
+    "pw:test:ui": "playwright test --ui",
+    "pw:report": "playwright show-report",
+    "api:test": "newman run postman/collections/dia-001-api-automationexercise.postman_collection.json -e postman/environments/automationexercise.postman_environment.json",
+    "typecheck": "tsc --noEmit",
+    "test:all": "npm run typecheck && npm run cy:run && npm run pw:test && npm run api:test"
+  },
+  "keywords": ["qa", "automation", "cypress", "playwright", "postman", "portfolio"],
+  "author": "Flavio",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@types/node": "^26.1.1",
+    "cypress": "^15.19.0",
+    "newman": "^6.2.2",
+    "typescript": "^7.0.2"
+  }
+}

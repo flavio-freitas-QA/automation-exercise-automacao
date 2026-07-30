@@ -1,0 +1,185 @@
+{
+  "info": {
+    "name": "Dia 001 - API AutomationExercise",
+    "description": "Testes da API própria do AutomationExercise — diferencial em relação ao Sauce Demo, que não expõe API testável.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET /productsList - deve retornar lista de produtos",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/productsList", "host": ["{{baseUrl}}"], "path": ["api", "productsList"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status code é 200', () => pm.response.to.have.status(200));",
+          "pm.test('Response code no corpo é 200', () => pm.expect(pm.response.json().responseCode).to.eql(200));",
+          "pm.test('Retorna array de produtos', () => pm.expect(pm.response.json().products).to.be.an('array'));"
+        ]}
+      }]
+    },
+    {
+      "name": "POST /productsList - deve retornar 405 (método não suportado)",
+      "request": {
+        "method": "POST",
+        "url": { "raw": "{{baseUrl}}/api/productsList", "host": ["{{baseUrl}}"], "path": ["api", "productsList"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status code é 200 (API retorna 200 com responseCode 405 no corpo)', () => pm.response.to.have.status(200));",
+          "pm.test('Response code no corpo indica método não suportado', () => pm.expect(pm.response.json().responseCode).to.eql(405));"
+        ]}
+      }]
+    },
+    {
+      "name": "GET /brandsList - deve retornar lista de marcas",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/brandsList", "host": ["{{baseUrl}}"], "path": ["api", "brandsList"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status code é 200', () => pm.response.to.have.status(200));",
+          "pm.test('Retorna array de marcas', () => pm.expect(pm.response.json().brands).to.be.an('array'));"
+        ]}
+      }]
+    },
+    {
+      "name": "POST /searchProduct - deve retornar produtos buscados",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "url": { "raw": "{{baseUrl}}/api/searchProduct", "host": ["{{baseUrl}}"], "path": ["api", "searchProduct"] },
+        "body": { "mode": "urlencoded", "urlencoded": [{ "key": "search_product", "value": "top" }] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Status code é 200', () => pm.response.to.have.status(200));",
+          "pm.test('Retorna produtos relacionados à busca', () => pm.expect(pm.response.json().products).to.be.an('array'));"
+        ]}
+      }]
+    },
+    {
+      "name": "POST /searchProduct - sem parâmetro deve retornar erro",
+      "request": {
+        "method": "POST",
+        "url": { "raw": "{{baseUrl}}/api/searchProduct", "host": ["{{baseUrl}}"], "path": ["api", "searchProduct"] }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Response code no corpo indica parâmetro faltando', () => pm.expect(pm.response.json().responseCode).to.eql(400));"
+        ]}
+      }]
+    },
+    {
+      "name": "POST /createAccount - deve criar conta via API",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "url": { "raw": "{{baseUrl}}/api/createAccount", "host": ["{{baseUrl}}"], "path": ["api", "createAccount"] },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "name", "value": "Flavio API Test" },
+            { "key": "email", "value": "{{testEmail}}" },
+            { "key": "password", "value": "SenhaForte123!" },
+            { "key": "title", "value": "Mr" },
+            { "key": "birth_date", "value": "15" },
+            { "key": "birth_month", "value": "6" },
+            { "key": "birth_year", "value": "1998" },
+            { "key": "firstname", "value": "Flavio" },
+            { "key": "lastname", "value": "Freitas" },
+            { "key": "address1", "value": "Rua de Testes, 123" },
+            { "key": "country", "value": "Brazil" },
+            { "key": "zipcode", "value": "15700000" },
+            { "key": "state", "value": "Sao Paulo" },
+            { "key": "city", "value": "Jales" },
+            { "key": "mobile_number", "value": "11999999999" }
+          ]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Response code no corpo é 201 (criado)', () => pm.expect(pm.response.json().responseCode).to.eql(201));"
+        ]}
+      }]
+    },
+    {
+      "name": "POST /verifyLogin - deve validar login criado acima",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "url": { "raw": "{{baseUrl}}/api/verifyLogin", "host": ["{{baseUrl}}"], "path": ["api", "verifyLogin"] },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "email", "value": "{{testEmail}}" },
+            { "key": "password", "value": "SenhaForte123!" }
+          ]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Response code no corpo é 200 (login existente)', () => pm.expect(pm.response.json().responseCode).to.eql(200));"
+        ]}
+      }]
+    },
+    {
+      "name": "POST /verifyLogin - deve rejeitar credenciais inválidas",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+        "url": { "raw": "{{baseUrl}}/api/verifyLogin", "host": ["{{baseUrl}}"], "path": ["api", "verifyLogin"] },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "email", "value": "naoexiste_{{testEmail}}" },
+            { "key": "password", "value": "senhaqualquer" }
+          ]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Response code no corpo indica erro (404)', () => pm.expect(pm.response.json().responseCode).to.eql(404));"
+        ]}
+      }]
+    },
+    {
+      "name": "DELETE /deleteAccount - deve excluir a conta criada (limpeza)",
+      "request": {
+        "method": "DELETE",
+        "url": { "raw": "{{baseUrl}}/api/deleteAccount", "host": ["{{baseUrl}}"], "path": ["api", "deleteAccount"] },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "email", "value": "{{testEmail}}" },
+            { "key": "password", "value": "SenhaForte123!" }
+          ]
+        }
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('Response code no corpo é 200 (excluído)', () => pm.expect(pm.response.json().responseCode).to.eql(200));"
+        ]}
+      }]
+    }
+  ],
+  "event": [{
+    "listen": "prerequest",
+    "script": { "type": "text/javascript", "exec": [
+      "if (!pm.environment.get('testEmail')) {",
+      "  pm.environment.set('testEmail', 'flavio.api.test.' + Date.now() + '@example.com');",
+      "}"
+    ]}
+  }]
+}
