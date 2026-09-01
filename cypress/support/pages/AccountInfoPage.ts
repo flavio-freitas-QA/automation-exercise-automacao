@@ -1,6 +1,8 @@
+import type { AccountData } from "../types";
+
 // Page Object da etapa "ENTER ACCOUNT INFORMATION" (segunda etapa do cadastro).
-// Formulário extenso — bom exemplo de preenchimento de formulário complexo
-// pra portfólio, algo que o Sauce Demo não tinha.
+// Formulário extenso — bom exemplo de preenchimento de formulário complexo,
+// algo que o Sauce Demo não tinha.
 class AccountInfoPage {
   selectTitle(title: "Mr" | "Mrs") {
     cy.get(`#id_gender${title === "Mr" ? 1 : 2}`).check({ force: true });
@@ -17,29 +19,6 @@ class AccountInfoPage {
   }
 
   fillAddressInfo(data: {
-    firstName: string;
-    lastName: string;
-    company?: string;
-    address: string;
-    country: string;
-    state: string;
-    city: string;
-    zipcode: string;
-    mobileNumber: string;
-  }) {
-    cy.get("[data-qa='first_name']").clear().type(data.firstName);
-    cy.get("[data-qa='last_name']").clear().type(data.lastName);
-    if (data.company) cy.get("[data-qa='company']").type(data.company);
-    cy.get("[data-qa='address']").clear().type(data.address);
-    cy.get("[data-qa='country']").select(data.country);
-    cy.get("[data-qa='state']").clear().type(data.state);
-    cy.get("[data-qa='city']").clear().type(data.city);
-    cy.get("[data-qa='zipcode']").clear().type(data.zipcode);
-    cy.get("[data-qa='mobile_number']").clear().type(data.mobileNumber);
-  }
-
-  /** Preenche dados de endereço com campos opcionais (company, address2) */
-  fillAddressInfoWithOptional(data: {
     firstName: string;
     lastName: string;
     company?: string;
@@ -63,13 +42,21 @@ class AccountInfoPage {
     cy.get("[data-qa='mobile_number']").clear().type(data.mobileNumber);
   }
 
-  submitAccountCreation() {
-    cy.get("[data-qa='create-account']").click();
+  /**
+   * Preenche o formulário inteiro a partir do fixture e submete.
+   * Concentra o fluxo que antes estava copiado em 8 lugares nos specs.
+   */
+  completeRegistration(account: AccountData, overrides: Partial<AccountData> = {}) {
+    const data = { ...account, ...overrides };
+    this.selectTitle("Mr");
+    this.fillPassword(data.password);
+    this.selectBirthDate(data.day, data.month, data.year);
+    this.fillAddressInfo(data);
+    this.submitAccountCreation();
   }
 
-  /** Submete o formulário forçando a ação (útil para testar validação HTML5) */
-  submitAccountCreationForce() {
-    cy.get("[data-qa='create-account']").click({ force: true });
+  submitAccountCreation() {
+    cy.get("[data-qa='create-account']").click();
   }
 
   getAccountCreatedMessage() {
@@ -80,7 +67,8 @@ class AccountInfoPage {
     cy.get("[data-qa='continue-button']").click();
   }
 
-  // --- Exclusão de conta (limpeza pós-teste, evita poluir a base do site) ---
+  // --- Exclusão de conta via UI (o fluxo em si é objeto de teste no cenário 1;
+  // a limpeza de segurança fica com o afterEach global, via API) ---
   deleteAccount() {
     cy.visit("/delete_account", { failOnStatusCode: false });
   }
@@ -89,12 +77,7 @@ class AccountInfoPage {
     return cy.get("[data-qa='account-deleted']");
   }
 
-  /** Clica no link "Continue" após exclusão de conta */
-  clickContinueAfterDelete() {
-    cy.get("[data-qa='continue-button']").click();
-  }
-
-  // --- Validação de campos do formulário de conta ---
+  // --- Campos expostos para asserções de validação HTML5 ---
   getPasswordField() {
     return cy.get("[data-qa='password']");
   }
@@ -103,58 +86,10 @@ class AccountInfoPage {
     return cy.get("[data-qa='first_name']");
   }
 
-  getAddressField() {
-    return cy.get("[data-qa='address']");
-  }
-
-  getCountryField() {
-    return cy.get("[data-qa='country']");
-  }
-
-  getStateField() {
-    return cy.get("[data-qa='state']");
-  }
-
-  getCityField() {
-    return cy.get("[data-qa='city']");
-  }
-
-  getZipcodeField() {
-    return cy.get("[data-qa='zipcode']");
-  }
-
-  getMobileNumberField() {
-    return cy.get("[data-qa='mobile_number']");
-  }
-
-  /** Verifica que ainda está na página de cadastro (/signup) */
-  checkStillOnSignupPage() {
-    cy.get("body").then(($body) => {
-      const hasDataQa = $body.find("[data-qa='signup-email']").length;
-      const hasEmailInput = $body.find("input[type='email'], input[name*='email']").length;
-      expect(hasDataQa || hasEmailInput, "signup page presence").to.be.ok;
-    });
-  }
-
-  // --- Métodos de preenchimento parcial para testes de validação ---
-  fillRequiredFieldsOnly(data: {
-    firstName: string;
-    lastName: string;
-    address: string;
-    country: string;
-    state: string;
-    city: string;
-    zipcode: string;
-    mobileNumber: string;
-  }) {
-    cy.get("[data-qa='first_name']").clear().type(data.firstName);
-    cy.get("[data-qa='last_name']").clear().type(data.lastName);
-    cy.get("[data-qa='address']").clear().type(data.address);
-    cy.get("[data-qa='country']").select(data.country);
-    cy.get("[data-qa='state']").clear().type(data.state);
-    cy.get("[data-qa='city']").clear().type(data.city);
-    cy.get("[data-qa='zipcode']").clear().type(data.zipcode);
-    cy.get("[data-qa='mobile_number']").clear().type(data.mobileNumber);
+  /** Asserta que a navegação continua na etapa de informações da conta. */
+  checkOnSignupPage() {
+    cy.url().should("include", "/signup");
+    cy.get("[data-qa='create-account']").should("be.visible");
   }
 }
 

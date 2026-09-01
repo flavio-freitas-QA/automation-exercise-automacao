@@ -1,5 +1,8 @@
-import { Page, Locator, expect } from "@playwright/test";
+import { Page, Locator } from "@playwright/test";
 
+// Page Object da tela unificada de Login / Signup do AutomationExercise.
+// O site usa atributos data-qa como estratégia de seletor (diferente do
+// data-test usado no Sauce Demo).
 export class LoginSignupPage {
   readonly page: Page;
   readonly loginEmailInput: Locator;
@@ -9,6 +12,7 @@ export class LoginSignupPage {
   readonly signupEmailInput: Locator;
   readonly signupButton: Locator;
   readonly logoutLink: Locator;
+  readonly signupLoginLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -19,6 +23,7 @@ export class LoginSignupPage {
     this.signupEmailInput = page.locator("[data-qa='signup-email']");
     this.signupButton = page.locator("[data-qa='signup-button']");
     this.logoutLink = page.locator("a[href='/logout']");
+    this.signupLoginLink = page.locator("a[href='/login']");
   }
 
   async visit() {
@@ -27,12 +32,10 @@ export class LoginSignupPage {
 
   // --- Login ---
   async fillLoginEmail(email: string) {
-    await this.loginEmailInput.clear();
     await this.loginEmailInput.fill(email);
   }
 
   async fillLoginPassword(password: string) {
-    await this.loginPasswordInput.clear();
     await this.loginPasswordInput.fill(password);
   }
 
@@ -48,21 +51,15 @@ export class LoginSignupPage {
   }
 
   getLoginError(): Locator {
-    return this.page.locator("text=Your email or password is incorrect!");
+    return this.page.getByText("Your email or password is incorrect!");
   }
 
-  async checkStillOnLoginPage() {
-    await this.page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
-  }
-
-  // --- Signup ---
+  // --- Signup (etapa 1: nome + e-mail) ---
   async fillSignupName(name: string) {
-    await this.signupNameInput.clear();
     await this.signupNameInput.fill(name);
   }
 
   async fillSignupEmail(email: string) {
-    await this.signupEmailInput.clear();
     await this.signupEmailInput.fill(email);
   }
 
@@ -78,46 +75,15 @@ export class LoginSignupPage {
   }
 
   getSignupError(): Locator {
-    return this.page.locator("text=Email Address already exist!");
+    return this.page.getByText("Email Address already exist!");
   }
 
-  async startSignupWithoutEmail(name: string) {
-    await this.visit();
-    await this.fillSignupName(name);
-    await this.submitSignup();
-  }
-
-  async startSignupWithoutName(email: string) {
-    await this.visit();
-    await this.fillSignupEmail(email);
-    await this.submitSignup();
-  }
-
-  async startSignupWithInvalidEmail(name: string, email: string) {
-    await this.visit();
-    await this.fillSignupName(name);
-    await this.fillSignupEmail(email);
-    await this.submitSignup();
-  }
-
-  async checkOnSignupPage() {
-    await this.page.waitForSelector("[data-qa='signup-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
-  }
-
-  // --- Logout ---
+  // --- Sessão ---
   async logout() {
     await this.logoutLink.click();
   }
 
   getLoggedInUser(name: string): Locator {
-    return this.page.locator(`text=Logged in as ${name}`);
-  }
-
-  getLogoutLink(): Locator {
-    return this.logoutLink;
-  }
-
-  async visitAccountDetails() {
-    await this.page.goto("/account");
+    return this.page.getByText(`Logged in as ${name}`);
   }
 }

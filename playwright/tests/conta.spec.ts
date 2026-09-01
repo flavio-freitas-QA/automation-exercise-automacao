@@ -1,138 +1,86 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../support/fixtures";
+import { updateAccountViaApi, getUserByEmail } from "../support/api";
 import { LoginSignupPage } from "../pages/LoginSignupPage";
 import { AccountInfoPage } from "../pages/AccountInfoPage";
-import { AccountPage } from "../pages/AccountPage";
-import * as accountData from "../fixtures/account.json";
+import account from "../fixtures/account.json";
+import { monthNumber } from "../support/helpers";
 
-const account = accountData;
+// O AutomationExercise não tem páginas de visualização/edição de conta na UI —
+// o gerenciamento de conta existe apenas na API (/api/updateAccount,
+// /api/getUserDetailByEmail). Estes cenários exercitam exatamente essa
+// integração UI+API, o diferencial deste projeto sobre o Sauce Demo.
+const { validAccount, updatedAccount } = account;
 
-function uniqueEmail(): string {
-  return `flavio.pw.conta.${Date.now()}@example.com`;
-}
+test.describe("Conta - Gerenciamento via API + UI | AutomationExercise", () => {
+  // ==========================================================================
+  // SCENARIO 16: Atualizar dados da conta via API e validar persistência na UI
+  // ==========================================================================
+  test("16 - deve atualizar dados da conta via API e refletir a mudança no login via UI", async ({ page, request, accounts }) => {
+    const loginPage = new LoginSignupPage(page);
+    const email = await accounts.createViaApi("conta");
 
-async function createAccount(page: import("@playwright/test").Page, name: string, email: string) {
-  const loginPage = new LoginSignupPage(page);
-  const accountInfoPage = new AccountInfoPage(page);
+    // Atualiza nome e endereço via PUT /api/updateAccount
+    await updateAccountViaApi(request, email, updatedAccount);
 
-  await loginPage.startSignup(name, email);
-  await accountInfoPage.selectTitle("Mr");
-  await accountInfoPage.fillPassword(account.validAccount.password);
-  await accountInfoPage.selectBirthDate(
-    account.validAccount.day,
-    account.validAccount.month,
-    account.validAccount.year
-  );
-  await accountInfoPage.fillAddressInfo({
-    firstName: account.validAccount.firstName,
-    lastName: account.validAccount.lastName,
-    address: account.validAccount.address,
-    country: account.validAccount.country,
-    state: account.validAccount.state,
-    city: account.validAccount.city,
-    zipcode: account.validAccount.zipcode,
-    mobileNumber: account.validAccount.mobileNumber,
-  });
-  await accountInfoPage.submitAccountCreation();
-  await expect(accountInfoPage.getAccountCreatedMessage()).toBeVisible();
-  await accountInfoPage.clickContinue();
-}
+    // Persistência validada em duas frentes:
+    // 1. API — os campos retornados refletem a atualização
+    const user = await getUserByEmail(request, email);
+    expect(user.name).toBe(updatedAccount.name);
+    expect(user.address1).toBe(updatedAccount.address);
+    expect(user.city).toBe(updatedAccount.city);
+    expect(user.state).toBe(updatedAccount.state);
+    expect(user.zipcode).toBe(updatedAccount.zipcode);
 
-test.describe("Conta Autenticada - Gerenciamento | AutomationExercise", () => {
-
-  test.beforeEach(async ({ page }) => {
-    // garante que não haja sessão anterior ativa
-    await page.goto("/");
-    const logout = page.locator("a[href='/logout']");
-    if (await logout.count()) {
-      await logout.click().catch(() => {});
-    }
+    // 2. UI — o login passa a exibir o novo nome na navbar
+    await loginPage.login(email, updatedAccount.password);
+    await expect(loginPage.getLoggedInUser(updatedAccount.name)).toBeVisible();
   });
 
   // ==========================================================================
-  // SCENARIO 16: Editar informações da conta e validar persistência
+  // SCENARIO 17: Cadastro via UI persistido corretamente (validação via API)
   // ==========================================================================
-  test("16 - deve acessar edição da conta, alterar dados e validar persistência", async ({ page }) => {
+  test("17 - deve persistir no banco exatamente os dados preenchidos no formulário da UI", async ({ page, request, accounts }) => {
     const loginPage = new LoginSignupPage(page);
     const accountInfoPage = new AccountInfoPage(page);
-    const accountPage = new AccountPage(page);
-    const email = uniqueEmail();
+    const email = accounts.newEmail("conta");
 
-    await createAccount(page, account.validAccount.name, email);
+    // Cadastro completo pela UI (aqui o formulário é o objeto do teste)
+    await loginPage.startSignup(validAccount.name, email);
+    await accountInfoPage.completeRegistration(validAccount);
+    await expect(accountInfoPage.getAccountCreatedMessage()).toBeVisible();
 
-    // Acessa a página de edição de conta (se existir)
-    await accountPage.visitAccountUpdate();
-
-      const hasUpdate = await page.locator("[data-qa='update-account']").count();
-      if (hasUpdate) {
-      // Página de edição existe — preenche com dados atualizados
-      await accountPage.fillAccountUpdate({
-        firstName: account.updatedAccount.firstName,
-        lastName: account.updatedAccount.lastName,
-        address: account.updatedAccount.address,
-        country: account.updatedAccount.country,
-        state: account.updatedAccount.state,
-        city: account.updatedAccount.city,
-        zipcode: account.updatedAccount.zipcode,
-        mobileNumber: account.updatedAccount.mobileNumber,
-      });
-      await accountPage.submitAccountUpdate();
-      await expect(accountPage.getAccountUpdatedMessage()).toBeVisible();
-    } else {
-      // Se não existir página de edição, registra como informação
-      test.info().annotations.push({
-        type: "info",
-        description: "Página de edição de conta não disponível neste site",
-      });
-    }
-
-    // Limpeza
-    await accountInfoPage.deleteAccount();
-    await expect(accountInfoPage.getAccountDeletedMessage()).toBeVisible();
+    // Validação campo a campo do que foi persistido, via API
+    const user = await getUserByEmail(request, email);
+    expect(user.name).toBe(validAccount.name);
+    expect(user.email).toBe(email);
+    expect(user.title).toBe("Mr");
+    expect(user.birth_day).toBe(validAccount.day);
+    // O <select> de mês da UI submete o value numérico ("6"), não o label
+    // ("June") — e a API armazena o que recebe, sem normalizar (conta criada
+    // via API guarda "June"). Para conta criada pela UI, o persistido é o número.
+    expect(user.birth_month).toBe(monthNumber(validAccount.month));
+    expect(user.birth_year).toBe(validAccount.year);
+    expect(user.first_name).toBe(validAccount.firstName);
+    expect(user.last_name).toBe(validAccount.lastName);
+    expect(user.address1).toBe(validAccount.address);
+    expect(user.country).toBe(validAccount.country);
+    expect(user.state).toBe(validAccount.state);
+    expect(user.city).toBe(validAccount.city);
+    expect(user.zipcode).toBe(validAccount.zipcode);
   });
 
   // ==========================================================================
-  // SCENARIO 17: Acessar "Account Information" e validar dados exibidos
+  // SCENARIO 18: Rota de conta sem autenticação
   // ==========================================================================
-  test("17 - deve acessar detalhes da conta e validar informações do cadastro", async ({ page }) => {
+  test("18 - deve redirecionar /account para a home sem expor sessão quando deslogado", async ({ page }) => {
     const loginPage = new LoginSignupPage(page);
-    const accountInfoPage = new AccountInfoPage(page);
-    const accountPage = new AccountPage(page);
-    const email = uniqueEmail();
 
-    await createAccount(page, account.validAccount.name, email);
+    // /account existe como rota, mas deslogado o site redireciona (302) para a
+    // home — sem página de login intermediária e sem vazar estado autenticado.
+    await page.goto("/account");
 
-    // Tenta acessar a página de detalhes da conta
-    await accountPage.visit();
-
-      const hasAccount = await page.locator("a[href='/logout']").count();
-      if (hasAccount) {
-        // Página de conta existe — valida dados exibidos
-        await accountPage.checkOnAccountPage();
-        await expect(accountPage.getLoggedInUserName(account.validAccount.name)).toBeVisible();
-      } else {
-      // Se não existir, pelo menos valida que está logado pela navbar
-      await expect(loginPage.getLoggedInUser(account.validAccount.name)).toBeVisible();
-      test.info().annotations.push({
-        type: "info",
-        description: "Página de detalhes da conta não disponível neste site",
-      });
-    }
-
-    // Limpeza
-    await accountInfoPage.deleteAccount();
-    await expect(accountInfoPage.getAccountDeletedMessage()).toBeVisible();
-  });
-
-  // ==========================================================================
-  // SCENARIO 18: Tentar acessar página protegida estando deslogado
-  // ==========================================================================
-  test("18 - deve redirecionar para login ao tentar acessar página protegida sem autenticação", async ({ page }) => {
-    const accountPage = new AccountPage(page);
-
-    // Tenta acessar a página de conta sem estar logado
-    await accountPage.visit();
-
-      // Deve ser redirecionado para a página de login (ou permanecer)
-      await page.waitForSelector("[data-qa='login-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
+    await expect(page).toHaveURL(/automationexercise\.com\/$/);
+    await expect(loginPage.signupLoginLink).toBeVisible();
+    await expect(loginPage.logoutLink).toHaveCount(0);
   });
 });

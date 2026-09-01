@@ -17,3 +17,9 @@ npm-debug.log*
 *.log
 .DS_Store
 Thumbs.db
+
+# Logs locais de execucao de suite (npx ... > saida.txt)
+*-output*.txt
+cy-output*.txt
+pw-output*.txt
+single-spec-output.txt

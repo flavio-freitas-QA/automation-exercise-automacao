@@ -1,5 +1,9 @@
-import { Page, Locator, expect } from "@playwright/test";
+import { Page, Locator } from "@playwright/test";
+import type { AccountData } from "../support/api";
 
+// Page Object da etapa "ENTER ACCOUNT INFORMATION" (segunda etapa do cadastro).
+// Formulário extenso — bom exemplo de preenchimento de formulário complexo,
+// algo que o Sauce Demo não tinha.
 export class AccountInfoPage {
   readonly page: Page;
   readonly passwordInput: Locator;
@@ -49,7 +53,6 @@ export class AccountInfoPage {
   }
 
   async fillPassword(password: string) {
-    await this.passwordInput.clear();
     await this.passwordInput.fill(password);
   }
 
@@ -64,39 +67,40 @@ export class AccountInfoPage {
     lastName: string;
     company?: string;
     address: string;
+    address2?: string;
     country: string;
     state: string;
     city: string;
     zipcode: string;
     mobileNumber: string;
   }) {
-    await this.firstNameInput.clear();
     await this.firstNameInput.fill(data.firstName);
-    await this.lastNameInput.clear();
     await this.lastNameInput.fill(data.lastName);
-    if (data.company) {
-      await this.companyInput.clear();
-      await this.companyInput.fill(data.company);
-    }
-    await this.addressInput.clear();
+    if (data.company) await this.companyInput.fill(data.company);
     await this.addressInput.fill(data.address);
+    if (data.address2) await this.address2Input.fill(data.address2);
     await this.countrySelect.selectOption(data.country);
-    await this.stateInput.clear();
     await this.stateInput.fill(data.state);
-    await this.cityInput.clear();
     await this.cityInput.fill(data.city);
-    await this.zipcodeInput.clear();
     await this.zipcodeInput.fill(data.zipcode);
-    await this.mobileNumberInput.clear();
     await this.mobileNumberInput.fill(data.mobileNumber);
+  }
+
+  /**
+   * Preenche o formulário inteiro a partir do fixture e submete.
+   * Concentra o fluxo que antes estava copiado em vários specs.
+   */
+  async completeRegistration(account: AccountData, overrides: Partial<AccountData> = {}) {
+    const data = { ...account, ...overrides };
+    await this.selectTitle("Mr");
+    await this.fillPassword(data.password);
+    await this.selectBirthDate(data.day, data.month, data.year);
+    await this.fillAddressInfo(data);
+    await this.submitAccountCreation();
   }
 
   async submitAccountCreation() {
     await this.createAccountButton.click();
-  }
-
-  async submitAccountCreationForce() {
-    await this.createAccountButton.click({ force: true });
   }
 
   getAccountCreatedMessage(): Locator {
@@ -107,51 +111,13 @@ export class AccountInfoPage {
     await this.continueButton.click();
   }
 
+  // --- Exclusão de conta via UI (o fluxo em si é objeto de teste no cenário 1;
+  // a limpeza de segurança fica com o teardown da fixture, via API) ---
   async deleteAccount() {
     await this.page.goto("/delete_account");
   }
 
   getAccountDeletedMessage(): Locator {
     return this.accountDeletedMessage;
-  }
-
-  async clickContinueAfterDelete() {
-    await this.continueButton.click();
-  }
-
-  getPasswordField(): Locator {
-    return this.passwordInput;
-  }
-
-  getFirstNameField(): Locator {
-    return this.firstNameInput;
-  }
-
-  getAddressField(): Locator {
-    return this.addressInput;
-  }
-
-  getCountryField(): Locator {
-    return this.countrySelect;
-  }
-
-  getStateField(): Locator {
-    return this.stateInput;
-  }
-
-  getCityField(): Locator {
-    return this.cityInput;
-  }
-
-  getZipcodeField(): Locator {
-    return this.zipcodeInput;
-  }
-
-  getMobileNumberField(): Locator {
-    return this.mobileNumberInput;
-  }
-
-  async checkStillOnSignupPage() {
-    await this.page.waitForSelector("[data-qa='signup-email'], input[type='email'], input[name*='email']", { timeout: 30000 });
   }
 }

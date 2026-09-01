@@ -1,47 +1,29 @@
 import LoginSignupPage from "../../support/pages/LoginSignupPage";
 import AccountInfoPage from "../../support/pages/AccountInfoPage";
+import { uniqueEmail } from "../../support/accounts";
+import { shouldBeHtml5Invalid } from "../../support/helpers";
+import account from "../../fixtures/account.json";
+
+// Contas criadas com uniqueEmail() são excluídas automaticamente via API no
+// afterEach global (cypress/support/e2e.ts), mesmo quando o teste falha.
+const { validAccount } = account;
+const newEmail = () => uniqueEmail("cadastro", validAccount.password);
 
 describe("Day 001 - Cadastro e Login | AutomationExercise", () => {
-  beforeEach(() => {
-    cy.fixture("account").as("account");
-  });
-
-  // Gera e-mail único por execução, evitando colisão com contas de runs anteriores.
-  const uniqueEmail = () => `flavio.portfolio.${Date.now()}@example.com`;
-
   // ==========================================================================
-  // SCENARIO 1: Cadastro completo com sucesso + exclusão de conta
+  // SCENARIO 1: Cadastro completo com sucesso + exclusão de conta via UI
   // ==========================================================================
-  it("1 - deve criar uma conta com sucesso e depois excluí-la (fluxo feliz + limpeza)", function () {
-    const email = uniqueEmail();
+  it("1 - deve criar uma conta com sucesso e depois excluí-la (fluxo feliz + limpeza)", () => {
+    const email = newEmail();
 
-    LoginSignupPage.startSignup(this.account.validAccount.name, email);
-
-    AccountInfoPage.selectTitle("Mr");
-    AccountInfoPage.fillPassword(this.account.validAccount.password);
-    AccountInfoPage.selectBirthDate(
-      this.account.validAccount.day,
-      this.account.validAccount.month,
-      this.account.validAccount.year
-    );
-    AccountInfoPage.fillAddressInfo({
-      firstName: this.account.validAccount.firstName,
-      lastName: this.account.validAccount.lastName,
-      address: this.account.validAccount.address,
-      country: this.account.validAccount.country,
-      state: this.account.validAccount.state,
-      city: this.account.validAccount.city,
-      zipcode: this.account.validAccount.zipcode,
-      mobileNumber: this.account.validAccount.mobileNumber,
-    });
-    AccountInfoPage.submitAccountCreation();
+    LoginSignupPage.startSignup(validAccount.name, email);
+    AccountInfoPage.completeRegistration(validAccount);
 
     AccountInfoPage.getAccountCreatedMessage().should("be.visible");
     AccountInfoPage.clickContinue();
+    LoginSignupPage.getLoggedInUser(validAccount.name).should("be.visible");
 
-    LoginSignupPage.getLoggedInUser(this.account.validAccount.name).should("be.visible");
-
-    // Limpeza: exclui a conta criada para não acumular dados de teste no site real
+    // A exclusão via UI é objeto deste cenário (não apenas limpeza)
     AccountInfoPage.deleteAccount();
     AccountInfoPage.getAccountDeletedMessage().should("be.visible");
   });
@@ -49,184 +31,108 @@ describe("Day 001 - Cadastro e Login | AutomationExercise", () => {
   // ==========================================================================
   // SCENARIO 2: Bloqueio de cadastro com e-mail já existente
   // ==========================================================================
-  it("2 - deve impedir cadastro com e-mail já existente", function () {
-    const email = uniqueEmail();
+  it("2 - deve impedir cadastro com e-mail já existente", () => {
+    const email = newEmail();
 
-    // Cria a conta uma primeira vez
-    LoginSignupPage.startSignup(this.account.validAccount.name, email);
-    AccountInfoPage.selectTitle("Mr");
-    AccountInfoPage.fillPassword(this.account.validAccount.password);
-    AccountInfoPage.selectBirthDate(
-      this.account.validAccount.day,
-      this.account.validAccount.month,
-      this.account.validAccount.year
-    );
-    AccountInfoPage.fillAddressInfo({
-      firstName: this.account.validAccount.firstName,
-      lastName: this.account.validAccount.lastName,
-      address: this.account.validAccount.address,
-      country: this.account.validAccount.country,
-      state: this.account.validAccount.state,
-      city: this.account.validAccount.city,
-      zipcode: this.account.validAccount.zipcode,
-      mobileNumber: this.account.validAccount.mobileNumber,
-    });
-    AccountInfoPage.submitAccountCreation();
-    AccountInfoPage.getAccountCreatedMessage().should("be.visible");
-    AccountInfoPage.clickContinue();
+    // A conta pré-existente é pré-condição, não objeto do teste → nasce via API
+    cy.createAccountViaApi(email, validAccount);
 
-    // Faz logout e tenta cadastrar de novo com o mesmo e-mail
-    LoginSignupPage.logout();
-    LoginSignupPage.startSignup(this.account.validAccount.name, email);
+    LoginSignupPage.startSignup(validAccount.name, email);
     LoginSignupPage.getSignupError().should("be.visible");
-
-    // Limpeza: loga de volta e exclui a conta criada no início do teste
-    LoginSignupPage.login(email, this.account.validAccount.password);
-    AccountInfoPage.deleteAccount();
-    AccountInfoPage.getAccountDeletedMessage().should("be.visible");
   });
 
   // ==========================================================================
   // SCENARIO 3: Login com credenciais inválidas
   // ==========================================================================
-  it("3 - deve exibir erro ao logar com credenciais inválidas", function () {
-    LoginSignupPage.login(this.account.invalidLogin.email, this.account.invalidLogin.password);
+  it("3 - deve exibir erro ao logar com credenciais inválidas", () => {
+    LoginSignupPage.login(account.invalidLogin.email, account.invalidLogin.password);
     LoginSignupPage.getLoginError().should("be.visible");
   });
 
   // ==========================================================================
   // SCENARIO 6: Cadastro sem preencher nome (campo obrigatório)
   // ==========================================================================
-  it("6 - deve impedir cadastro quando o campo nome está vazio (HTML5 validation)", function () {
-    const email = uniqueEmail();
-
+  it("6 - deve impedir cadastro quando o campo nome está vazio (HTML5 validation)", () => {
     LoginSignupPage.visit();
-    LoginSignupPage.fillSignupEmail(email);
+    LoginSignupPage.fillSignupEmail(newEmail());
     LoginSignupPage.submitSignup();
 
-    // HTML5 validation deve impedir o submit — permanece na página de login
-    LoginSignupPage.checkStillOnLoginPage();
+    shouldBeHtml5Invalid(LoginSignupPage.getSignupNameField());
+    LoginSignupPage.checkOnLoginPage();
   });
 
   // ==========================================================================
   // SCENARIO 7: Cadastro sem preencher e-mail (campo obrigatório)
   // ==========================================================================
-  it("7 - deve impedir cadastro quando o campo e-mail está vazio (HTML5 validation)", function () {
+  it("7 - deve impedir cadastro quando o campo e-mail está vazio (HTML5 validation)", () => {
     LoginSignupPage.visit();
     LoginSignupPage.fillSignupName("Teste Nome");
     LoginSignupPage.submitSignup();
 
-    // HTML5 validation deve impedir o submit — permanece na página de login
-    LoginSignupPage.checkStillOnLoginPage();
+    shouldBeHtml5Invalid(LoginSignupPage.getSignupEmailField());
+    LoginSignupPage.checkOnLoginPage();
   });
 
   // ==========================================================================
   // SCENARIO 8: Cadastro com e-mail em formato inválido
   // ==========================================================================
-  it("8 - deve impedir cadastro com e-mail em formato inválido", function () {
+  it("8 - deve impedir cadastro com e-mail em formato inválido", () => {
     LoginSignupPage.visit();
     LoginSignupPage.fillSignupName("Teste Nome");
     LoginSignupPage.fillSignupEmail("email-invalido-sem-arroba");
     LoginSignupPage.submitSignup();
 
-    // HTML5 validation (type="email") deve impedir o submit
-    LoginSignupPage.checkStillOnLoginPage();
+    // type="email" → o browser marca o campo como inválido
+    shouldBeHtml5Invalid(LoginSignupPage.getSignupEmailField());
+    LoginSignupPage.checkOnLoginPage();
   });
 
   // ==========================================================================
-  // SCENARIO 9: Cadastro com senha fraca/vazia
+  // SCENARIO 9: Cadastro com senha vazia (campo obrigatório)
   // ==========================================================================
-  it("9 - deve impedir cadastro com senha vazia (campo obrigatório)", function () {
-    const email = uniqueEmail();
+  it("9 - deve impedir cadastro com senha vazia (campo obrigatório)", () => {
+    LoginSignupPage.startSignup(validAccount.name, newEmail());
 
-    // Passa pela primeira etapa do cadastro (nome + email)
-    LoginSignupPage.startSignup(this.account.validAccount.name, email);
-
-    // Preenche apenas os campos obrigatórios, mas deixa a senha vazia
+    // Preenche tudo, menos a senha
     AccountInfoPage.selectTitle("Mr");
-    // Senha não é preenchida (deixada em branco)
-    AccountInfoPage.selectBirthDate(
-      this.account.validAccount.day,
-      this.account.validAccount.month,
-      this.account.validAccount.year
-    );
-    AccountInfoPage.fillAddressInfo({
-      firstName: this.account.validAccount.firstName,
-      lastName: this.account.validAccount.lastName,
-      address: this.account.validAccount.address,
-      country: this.account.validAccount.country,
-      state: this.account.validAccount.state,
-      city: this.account.validAccount.city,
-      zipcode: this.account.validAccount.zipcode,
-      mobileNumber: this.account.validAccount.mobileNumber,
-    });
+    AccountInfoPage.selectBirthDate(validAccount.day, validAccount.month, validAccount.year);
+    AccountInfoPage.fillAddressInfo(validAccount);
     AccountInfoPage.submitAccountCreation();
 
-    // HTML5 validation deve impedir — deve permanecer na página /signup
-    AccountInfoPage.checkStillOnSignupPage();
+    shouldBeHtml5Invalid(AccountInfoPage.getPasswordField());
+    AccountInfoPage.checkOnSignupPage();
   });
 
   // ==========================================================================
   // SCENARIO 10: Cadastro deixando campos de endereço obrigatórios em branco
   // ==========================================================================
-  it("10 - deve impedir cadastro com campos de endereço obrigatórios em branco", function () {
-    const email = uniqueEmail();
+  it("10 - deve impedir cadastro com campos de endereço obrigatórios em branco", () => {
+    LoginSignupPage.startSignup(validAccount.name, newEmail());
 
-    // Passa pela primeira etapa do cadastro (nome + email)
-    LoginSignupPage.startSignup(this.account.validAccount.name, email);
-
-    // Preenche apenas senha, data — deixa endereço em branco
+    // Preenche apenas título, senha e data — endereço fica em branco
     AccountInfoPage.selectTitle("Mr");
-    AccountInfoPage.fillPassword(this.account.validAccount.password);
-    AccountInfoPage.selectBirthDate(
-      this.account.validAccount.day,
-      this.account.validAccount.month,
-      this.account.validAccount.year
-    );
-    // NÃO preenche os campos de endereço
+    AccountInfoPage.fillPassword(validAccount.password);
+    AccountInfoPage.selectBirthDate(validAccount.day, validAccount.month, validAccount.year);
     AccountInfoPage.submitAccountCreation();
 
-    // HTML5 validation deve impedir — deve permanecer na página /signup
-    AccountInfoPage.checkStillOnSignupPage();
+    // O browser bloqueia no primeiro campo obrigatório vazio (first name)
+    shouldBeHtml5Invalid(AccountInfoPage.getFirstNameField());
+    AccountInfoPage.checkOnSignupPage();
   });
 
   // ==========================================================================
   // SCENARIO 11: Cadastro com número de telefone em formato inválido
   // ==========================================================================
-  it("11 - deve permitir cadastro com telefone 'inválido' (site não valida formato)", function () {
-    const email = uniqueEmail();
+  it("11 - deve permitir cadastro com telefone 'inválido' (site não valida formato)", () => {
+    const email = newEmail();
 
-    // Site não parece ter validação de formato de telefone, apenas campo obrigatório.
-    // O teste verifica se o cadastro é concluído mesmo com caracteres não numéricos.
-    LoginSignupPage.startSignup(this.account.validAccount.name, email);
+    // O site só exige o campo preenchido; não valida formato de telefone.
+    // O teste documenta esse comportamento: cadastro conclui mesmo com letras.
+    LoginSignupPage.startSignup(validAccount.name, email);
+    AccountInfoPage.completeRegistration(validAccount, { mobileNumber: "abc" });
 
-    AccountInfoPage.selectTitle("Mr");
-    AccountInfoPage.fillPassword(this.account.validAccount.password);
-    AccountInfoPage.selectBirthDate(
-      this.account.validAccount.day,
-      this.account.validAccount.month,
-      this.account.validAccount.year
-    );
-    AccountInfoPage.fillAddressInfo({
-      firstName: this.account.validAccount.firstName,
-      lastName: this.account.validAccount.lastName,
-      address: this.account.validAccount.address,
-      country: this.account.validAccount.country,
-      state: this.account.validAccount.state,
-      city: this.account.validAccount.city,
-      zipcode: this.account.validAccount.zipcode,
-      mobileNumber: "abc", // telefone com formato inválido (letras)
-    });
-    AccountInfoPage.submitAccountCreation();
-
-    // Se o site aceitar, o cadastro é concluído
     AccountInfoPage.getAccountCreatedMessage().should("be.visible");
     AccountInfoPage.clickContinue();
-
-    LoginSignupPage.getLoggedInUser(this.account.validAccount.name).should("be.visible");
-
-    // Limpeza
-    AccountInfoPage.deleteAccount();
-    AccountInfoPage.getAccountDeletedMessage().should("be.visible");
+    LoginSignupPage.getLoggedInUser(validAccount.name).should("be.visible");
   });
 });

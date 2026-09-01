@@ -1,112 +1,84 @@
 import LoginSignupPage from "../../support/pages/LoginSignupPage";
 import AccountInfoPage from "../../support/pages/AccountInfoPage";
-import AccountPage from "../../support/pages/AccountPage";
+import { uniqueEmail } from "../../support/accounts";
+import account from "../../fixtures/account.json";
+import { monthNumber } from "../../support/helpers";
 
-describe("Conta Autenticada - Gerenciamento | AutomationExercise", () => {
-  beforeEach(() => {
-    cy.fixture("account").as("account");
+// O AutomationExercise não tem páginas de visualização/edição de conta na UI —
+// o gerenciamento de conta existe apenas na API (/api/updateAccount,
+// /api/getUserDetailByEmail). Estes cenários exercitam exatamente essa
+// integração UI+API, o diferencial deste projeto sobre o Sauce Demo.
+const { validAccount, updatedAccount } = account;
+const newEmail = () => uniqueEmail("conta", validAccount.password);
+
+describe("Conta - Gerenciamento via API + UI | AutomationExercise", () => {
+  // ==========================================================================
+  // SCENARIO 16: Atualizar dados da conta via API e validar persistência na UI
+  // ==========================================================================
+  it("16 - deve atualizar dados da conta via API e refletir a mudança no login via UI", () => {
+    const email = newEmail();
+    cy.createAccountViaApi(email, validAccount);
+
+    // Atualiza nome e endereço via PUT /api/updateAccount
+    cy.updateAccountViaApi(email, updatedAccount);
+
+    // Persistência validada em duas frentes:
+    // 1. API — os campos retornados refletem a atualização
+    cy.getUserByEmail(email).then((user) => {
+      expect(user.name).to.eq(updatedAccount.name);
+      expect(user.address1).to.eq(updatedAccount.address);
+      expect(user.city).to.eq(updatedAccount.city);
+      expect(user.state).to.eq(updatedAccount.state);
+      expect(user.zipcode).to.eq(updatedAccount.zipcode);
+    });
+
+    // 2. UI — o login passa a exibir o novo nome na navbar
+    LoginSignupPage.login(email, updatedAccount.password);
+    LoginSignupPage.getLoggedInUser(updatedAccount.name).should("be.visible");
   });
 
-  const uniqueEmail = () => `flavio.portfolio.conta.${Date.now()}@example.com`;
+  // ==========================================================================
+  // SCENARIO 17: Cadastro via UI persistido corretamente (validação via API)
+  // ==========================================================================
+  it("17 - deve persistir no banco exatamente os dados preenchidos no formulário da UI", () => {
+    const email = newEmail();
 
-  // Helper: cria uma conta válida do zero
-  function createAccount(
-    name: string,
-    email: string,
-    account: Cypress.ObjectLike
-  ) {
-    LoginSignupPage.startSignup(name, email);
-    AccountInfoPage.selectTitle("Mr");
-    AccountInfoPage.fillPassword(account.password);
-    AccountInfoPage.selectBirthDate(account.day, account.month, account.year);
-    AccountInfoPage.fillAddressInfo({
-      firstName: account.firstName,
-      lastName: account.lastName,
-      address: account.address,
-      country: account.country,
-      state: account.state,
-      city: account.city,
-      zipcode: account.zipcode,
-      mobileNumber: account.mobileNumber,
-    });
-    AccountInfoPage.submitAccountCreation();
+    // Cadastro completo pela UI (aqui o formulário é o objeto do teste)
+    LoginSignupPage.startSignup(validAccount.name, email);
+    AccountInfoPage.completeRegistration(validAccount);
     AccountInfoPage.getAccountCreatedMessage().should("be.visible");
-    AccountInfoPage.clickContinue();
-  }
 
-  // ==========================================================================
-  // SCENARIO 16: Editar informações da conta e validar persistência
-  // ==========================================================================
-  it("16 - deve acessar edição da conta, alterar dados e validar persistência", function () {
-    const email = uniqueEmail();
-    createAccount(this.account.validAccount.name, email, this.account.validAccount);
-
-    // Acessa a página de edição de conta (se existir)
-    AccountPage.visitAccountUpdate();
-
-    // Verifica se o formulário de edição está presente e só então tenta atualizar
-    cy.get('body').then(($body) => {
-      if ($body.find("[data-qa='update-account']").length) {
-        AccountPage.fillAccountUpdate({
-          firstName: this.account.updatedAccount.firstName,
-          lastName: this.account.updatedAccount.lastName,
-          address: this.account.updatedAccount.address,
-          country: this.account.updatedAccount.country,
-          state: this.account.updatedAccount.state,
-          city: this.account.updatedAccount.city,
-          zipcode: this.account.updatedAccount.zipcode,
-          mobileNumber: this.account.updatedAccount.mobileNumber,
-        });
-        AccountPage.submitAccountUpdate();
-        AccountPage.getAccountUpdatedMessage().should("be.visible");
-      } else {
-        cy.log("Página de edição de conta não disponível neste site");
-      }
+    // Validação campo a campo do que foi persistido, via API
+    cy.getUserByEmail(email).then((user) => {
+      expect(user.name).to.eq(validAccount.name);
+      expect(user.email).to.eq(email);
+      expect(user.title).to.eq("Mr");
+      expect(user.birth_day).to.eq(validAccount.day);
+      // O <select> de mês da UI submete o value numérico ("6"), não o label
+      // ("June") — e a API armazena o que recebe, sem normalizar (conta criada
+      // via API guarda "June"). Para conta criada pela UI, o persistido é o número.
+      expect(user.birth_month).to.eq(monthNumber(validAccount.month));
+      expect(user.birth_year).to.eq(validAccount.year);
+      expect(user.first_name).to.eq(validAccount.firstName);
+      expect(user.last_name).to.eq(validAccount.lastName);
+      expect(user.address1).to.eq(validAccount.address);
+      expect(user.country).to.eq(validAccount.country);
+      expect(user.state).to.eq(validAccount.state);
+      expect(user.city).to.eq(validAccount.city);
+      expect(user.zipcode).to.eq(validAccount.zipcode);
     });
-
-    // Limpeza
-    AccountInfoPage.deleteAccount();
-    AccountInfoPage.getAccountDeletedMessage().should("be.visible");
   });
 
   // ==========================================================================
-  // SCENARIO 17: Acessar "Account Information" e validar dados exibidos
+  // SCENARIO 18: Rota de conta sem autenticação
   // ==========================================================================
-  it("17 - deve acessar detalhes da conta e validar informações do cadastro", function () {
-    const email = uniqueEmail();
-    createAccount(this.account.validAccount.name, email, this.account.validAccount);
+  it("18 - deve redirecionar /account para a home sem expor sessão quando deslogado", () => {
+    // /account existe como rota, mas deslogado o site redireciona (302) para a
+    // home — sem página de login intermediária e sem vazar estado autenticado.
+    cy.visit("/account", { failOnStatusCode: false });
 
-    // Tenta acessar a página de detalhes da conta
-    AccountPage.visit();
-
-    // Verifica se a página de conta existe
-    cy.url().then((url) => {
-      if (url.includes("/account")) {
-        // Página de conta existe — valida dados exibidos
-        AccountPage.checkOnAccountPage();
-
-        // Valida que o nome do usuário aparece na navegação
-        AccountPage.getLoggedInUserName(this.account.validAccount.name).should("be.visible");
-      } else {
-        // Se não existir, pelo menos valida que está logado pela navbar
-        LoginSignupPage.getLoggedInUser(this.account.validAccount.name).should("be.visible");
-        cy.log("Página de detalhes da conta não disponível neste site");
-      }
-    });
-
-    // Limpeza
-    AccountInfoPage.deleteAccount();
-    AccountInfoPage.getAccountDeletedMessage().should("be.visible");
-  });
-
-  // ==========================================================================
-  // SCENARIO 18: Tentar acessar página protegida estando deslogado
-  // ==========================================================================
-  it("18 - deve redirecionar para login ao tentar acessar página protegida sem autenticação", function () {
-    // Tenta acessar a página de conta sem estar logado
-    AccountPage.visit();
-
-    // Deve ser redirecionado (ou permanecer) na página de login
-    LoginSignupPage.checkStillOnLoginPage();
+    cy.url().should("eq", Cypress.config("baseUrl") + "/");
+    LoginSignupPage.getSignupLoginLink().should("be.visible");
+    LoginSignupPage.getLogoutLink().should("not.exist");
   });
 });

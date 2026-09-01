@@ -1,5 +1,4 @@
 import { defineConfig } from "cypress";
-import path from "path";
 
 export default defineConfig({
   e2e: {
@@ -11,19 +10,13 @@ export default defineConfig({
     viewportHeight: 720,
     video: false,
     screenshotOnRunFailure: true,
-    defaultCommandTimeout: 30000,
-    requestTimeout: 30000,
+    // O site carrega anúncios pesados — o carregamento de página é lento,
+    // mas os elementos respondem rápido depois de renderizados.
+    defaultCommandTimeout: 10000,
     pageLoadTimeout: 60000,
-    redirectionLimit: 100,
     retries: {
       runMode: 1,
       openMode: 0,
-    },
-    setupNodeEvents(on, config) {
-      const projectNodeModules = path.resolve(__dirname, "node_modules");
-      process.env.NODE_PATH = projectNodeModules;
-      require("module").Module._initPaths();
-      return config;
     },
   },
 });
