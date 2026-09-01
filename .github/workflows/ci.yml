@@ -30,16 +30,50 @@ jobs:
         with:
           node-version: 20
           cache: "npm"
-      - name: Instalar dependências e rodar Cypress
-        uses: cypress-io/github-action@v6
+
+      # O runner ubuntu-latest (24.04) nao traz todas as libs que o Electron do
+      # Cypress precisa. Os nomes com sufixo t64 sao do 24.04; o fallback cobre
+      # o 22.04 caso o runner mude.
+      - name: Instalar dependências de sistema do Cypress
+        run: |
+          DEPS_24='libgtk-3-0t64 libasound2t64'
+          DEPS_22='libgtk-3-0 libasound2'
+          COMMON='libgbm1 libnotify4 libnss3 libxss1 libxtst6 xauth xvfb'
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $DEPS_24 $COMMON ||
+            sudo apt-get install -y --no-install-recommends $DEPS_22 $COMMON
+
+      - name: Cache do binário do Cypress
+        uses: actions/cache@v4
         with:
-          browser: chrome
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            cypress-${{ runner.os }}-
+
+      - name: Instalar dependências do projeto
+        run: npm ci
+
+      # npm ci restaurado do cache pode pular o postinstall do Cypress, o que
+      # deixa o pacote instalado sem o binario. Estes dois passos garantem o
+      # binario e falham cedo, com mensagem clara, se algo estiver faltando.
+      - name: Instalar binário do Cypress
+        run: npx cypress install
+
+      - name: Verificar instalação do Cypress
+        run: npx cypress verify
+
+      - name: Rodar testes Cypress
+        run: npm run cy:run -- --browser chrome
+
       - name: Upload de screenshots em caso de falha
         uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: cypress-screenshots
           path: cypress/screenshots
+          if-no-files-found: ignore
+          retention-days: 14
 
   playwright:
     name: Playwright E2E
