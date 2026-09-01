@@ -41,6 +41,7 @@ automation-exercise-automacao/
 |-----|-----------|----------------|-------------------|
 | 001 | Cypress + Playwright + Postman | Cadastro, login, logout e conta (18 cenários em paridade) + API própria | Dados reais com limpeza pós-teste (delete account), seletores `data-qa` |
 | 002 | Cypress + Playwright | Refatoração da suíte | Setup e limpeza via API própria (à prova de falha), asserções HTML5 reais (`checkValidity`), fixtures tipadas, fim do catch global de exceções |
+| 003 | Cypress + Playwright | Catálogo, busca e detalhe de produto | Validação cruzada UI ↔ API (`productsList`, `searchProduct`): vitrine, filtros e busca conferidos contra o banco |
 
 ## Como rodar localmente
 

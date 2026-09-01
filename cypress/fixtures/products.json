@@ -1,0 +1,24 @@
+{
+  "search": {
+    "term": "dress",
+    "noResultsTerm": "xyzabc123"
+  },
+  "category": {
+    "user": "Women",
+    "name": "Dress",
+    "id": 1,
+    "pageTitle": "Women - Dress Products"
+  },
+  "brand": {
+    "name": "Polo"
+  },
+  "productDetail": {
+    "id": 1,
+    "name": "Blue Top",
+    "category": "Women > Tops",
+    "price": "Rs. 500",
+    "availability": "In Stock",
+    "condition": "New",
+    "brand": "Polo"
+  }
+}

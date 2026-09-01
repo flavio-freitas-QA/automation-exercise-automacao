@@ -88,3 +88,30 @@ export async function deleteAccountViaApi(
   const body = JSON.parse(await response.text());
   expect([200, 404], `limpeza da conta ${email}`).toContain(body.responseCode);
 }
+
+/** Produto como retornado pela API do site (campos usados nos testes). */
+export type ApiProduct = {
+  id: number;
+  name: string;
+  price: string;
+  brand: string;
+  category: { usertype: { usertype: string }; category: string };
+};
+
+/** Lista completa de produtos (GET /api/productsList). */
+export async function getProductsApi(request: APIRequestContext) {
+  const response = await request.get("/api/productsList");
+  const body = JSON.parse(await response.text());
+  expect(body.responseCode, "productsList via API").toBe(200);
+  return body.products as ApiProduct[];
+}
+
+/** Busca de produtos (POST /api/searchProduct). */
+export async function searchProductsApi(request: APIRequestContext, term: string) {
+  const response = await request.post("/api/searchProduct", {
+    form: { search_product: term },
+  });
+  const body = JSON.parse(await response.text());
+  expect(body.responseCode, `searchProduct "${term}" via API`).toBe(200);
+  return body.products as ApiProduct[];
+}

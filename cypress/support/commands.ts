@@ -54,6 +54,45 @@ Cypress.Commands.add("getUserByEmail", (email: string) => {
     });
 });
 
+
+/** Produto como retornado pela API do site (campos usados nos testes). */
+export type ApiProduct = {
+  id: number;
+  name: string;
+  price: string;
+  brand: string;
+  category: { usertype: { usertype: string }; category: string };
+};
+
+/** Lista completa de produtos (GET /api/productsList). */
+Cypress.Commands.add("getProductsApi", () => {
+  return cy
+    .request("GET", "/api/productsList")
+    .its("body")
+    .then((body) => {
+      const parsed = JSON.parse(body);
+      expect(parsed.responseCode, "productsList via API").to.eq(200);
+      return parsed.products as ApiProduct[];
+    });
+});
+
+/** Busca de produtos (POST /api/searchProduct). */
+Cypress.Commands.add("searchProductsApi", (term: string) => {
+  return cy
+    .request({
+      method: "POST",
+      url: "/api/searchProduct",
+      form: true,
+      body: { search_product: term },
+    })
+    .its("body")
+    .then((body) => {
+      const parsed = JSON.parse(body);
+      expect(parsed.responseCode, `searchProduct "${term}" via API`).to.eq(200);
+      return parsed.products as ApiProduct[];
+    });
+});
+
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -63,6 +102,10 @@ declare global {
       updateAccountViaApi(email: string, account: AccountData): Chainable<void>;
       /** Retorna os dados persistidos da conta, validando responseCode 200. */
       getUserByEmail(email: string): Chainable<Record<string, string | number>>;
+      /** Lista completa de produtos via API. */
+      getProductsApi(): Chainable<ApiProduct[]>;
+      /** Busca de produtos via API. */
+      searchProductsApi(term: string): Chainable<ApiProduct[]>;
     }
   }
 }
