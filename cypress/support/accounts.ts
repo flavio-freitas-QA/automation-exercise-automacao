@@ -1,16 +1,5 @@
 import type { AccountData } from "./types";
 
-/**
- * Registro de contas criadas durante o teste + limpeza automática via API.
- *
- * O AutomationExercise persiste contas de verdade no banco do site. A limpeza
- * antiga ficava no fim do corpo de cada teste — se uma asserção anterior
- * falhasse, a conta vazava. Aqui o e2e.ts chama `deleteTrackedAccounts()` num
- * afterEach global, que roda mesmo quando o teste falha.
- *
- * A API responde 200 (excluída) ou 404 (já excluída pelo próprio teste, ex:
- * fluxo de exclusão via UI) — ambos significam base limpa.
- */
 type TrackedAccount = { email: string; password: string };
 
 let tracked: TrackedAccount[] = [];
@@ -19,10 +8,6 @@ export function resetTrackedAccounts() {
   tracked = [];
 }
 
-/**
- * Gera um e-mail único e já o registra para limpeza pós-teste.
- * O sufixo aleatório evita colisão de `Date.now()` entre execuções paralelas.
- */
 export function uniqueEmail(prefix: string, password: string): string {
   const email = `flavio.portfolio.${prefix}.${Date.now()}.${Cypress._.random(1e6)}@example.com`;
   tracked.push({ email, password });
@@ -45,7 +30,6 @@ export function deleteTrackedAccounts() {
   });
 }
 
-/** Payload da API no formato esperado pelo /api/createAccount e /api/updateAccount. */
 export function toApiPayload(account: AccountData, email: string) {
   return {
     name: account.name,

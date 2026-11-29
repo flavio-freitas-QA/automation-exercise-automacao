@@ -1,0 +1,57 @@
+{
+  "subcategories": [
+    { "testId": "CAT-07", "user": "Women", "name": "Dress", "id": 1 },
+    { "testId": "CAT-08", "user": "Women", "name": "Tops", "id": 2 },
+    { "testId": "CAT-09", "user": "Women", "name": "Saree", "id": 7 },
+    { "testId": "CAT-10", "user": "Men", "name": "Tshirts", "id": 3 },
+    { "testId": "CAT-11", "user": "Men", "name": "Jeans", "id": 6 },
+    { "testId": "CAT-12", "user": "Kids", "name": "Dress", "id": 4 },
+    { "testId": "CAT-13", "user": "Kids", "name": "Tops & Shirts", "id": 5 }
+  ],
+  "categoryNavigation": {
+    "from": { "user": "Women", "name": "Dress", "id": 1 },
+    "to": { "user": "Men", "name": "Tshirts", "id": 3 }
+  },
+  "inexistentCategoryId": 99,
+  "brands": [
+    { "testId": "CAT-18", "name": "Polo" },
+    { "testId": "CAT-19", "name": "H&M" },
+    { "testId": "CAT-20", "name": "Madame" },
+    { "testId": "CAT-21", "name": "Mast & Harbour" },
+    { "testId": "CAT-22", "name": "Babyhug" },
+    { "testId": "CAT-23", "name": "Allen Solly Junior" },
+    { "testId": "CAT-24", "name": "Kookie Kids" },
+    { "testId": "CAT-25", "name": "Biba" }
+  ],
+  "brandNavigation": { "from": "Polo", "to": "H&M" },
+  "inexistentBrand": "MarcaInexistenteQA",
+  "brandWrongCase": { "typed": "polo", "real": "Polo" },
+  "brandHtmlInjection": "<b>injetado",
+  "search": {
+    "base": "dress",
+    "caseVariants": ["DRESS", "dReSs"],
+    "partial": "dre",
+    "relevance": "top",
+    "category": { "term": "Tshirts", "user": "Men", "name": "Tshirts" },
+    "brandOnly": "Biba",
+    "deepLink": "jeans",
+    "paddedSpaces": { "typed": "  dress  ", "received": "  dress" },
+    "reservedChars": [
+      { "typed": "Fit & Flare", "received": "Fit " },
+      { "typed": "a#b", "received": "a" }
+    ],
+    "sqlInjection": "' OR '1'='1",
+    "xss": "<script>alert(1)</script>",
+    "wildcards": ["%", "_"]
+  },
+  "review": {
+    "productId": 2,
+    "name": "Flavio QA",
+    "email": "flavio.portfolio.review@example.com",
+    "text": "Tecido de ótima qualidade, caimento perfeito.",
+    "successMessage": "Thank you for your review.",
+    "invalidEmails": ["semarroba", "flavio@", "@example.com"],
+    "longTextLength": 5000,
+    "whitespace": "   "
+  }
+}

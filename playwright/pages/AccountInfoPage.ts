@@ -1,9 +1,6 @@
 import { Page, Locator } from "@playwright/test";
 import type { AccountData } from "../support/api";
 
-// Page Object da etapa "ENTER ACCOUNT INFORMATION" (segunda etapa do cadastro).
-// Formulário extenso — bom exemplo de preenchimento de formulário complexo,
-// algo que o Sauce Demo não tinha.
 export class AccountInfoPage {
   readonly page: Page;
   readonly passwordInput: Locator;
@@ -47,7 +44,13 @@ export class AccountInfoPage {
     this.accountDeletedMessage = page.locator("[data-qa='account-deleted']");
   }
 
+  async waitForForm() {
+    await this.page.waitForURL(/\/signup/);
+    await this.passwordInput.waitFor({ state: "visible" });
+  }
+
   async selectTitle(title: "Mr" | "Mrs") {
+    await this.waitForForm();
     const id = title === "Mr" ? "#id_gender1" : "#id_gender2";
     await this.page.locator(id).check({ force: true });
   }
@@ -86,10 +89,6 @@ export class AccountInfoPage {
     await this.mobileNumberInput.fill(data.mobileNumber);
   }
 
-  /**
-   * Preenche o formulário inteiro a partir do fixture e submete.
-   * Concentra o fluxo que antes estava copiado em vários specs.
-   */
   async completeRegistration(account: AccountData, overrides: Partial<AccountData> = {}) {
     const data = { ...account, ...overrides };
     await this.selectTitle("Mr");
@@ -111,13 +110,48 @@ export class AccountInfoPage {
     await this.continueButton.click();
   }
 
-  // --- Exclusão de conta via UI (o fluxo em si é objeto de teste no cenário 1;
-  // a limpeza de segurança fica com o teardown da fixture, via API) ---
   async deleteAccount() {
     await this.page.goto("/delete_account");
   }
 
   getAccountDeletedMessage(): Locator {
     return this.accountDeletedMessage;
+  }
+
+  get accountInfoTitle(): Locator {
+    return this.page.locator("h2.title", { hasText: /enter account information/i });
+  }
+
+  get addressInfoTitle(): Locator {
+    return this.page.locator("h2.title", { hasText: /address information/i });
+  }
+
+  get nameInput(): Locator {
+    return this.page.locator("[data-qa='name']");
+  }
+
+  get emailInput(): Locator {
+    return this.page.locator("[data-qa='email']");
+  }
+
+  titleRadio(title: "Mr" | "Mrs"): Locator {
+    return this.page.locator(title === "Mr" ? "#id_gender1" : "#id_gender2");
+  }
+
+  get newsletterCheckbox(): Locator {
+    return this.page.locator("#newsletter");
+  }
+
+  get specialOffersCheckbox(): Locator {
+    return this.page.locator("#optin");
+  }
+
+  field(dataQa: string): Locator {
+    return this.page.locator(`[data-qa='${dataQa}']`);
+  }
+
+  async fillName(name: string) {
+    await this.waitForForm();
+    await this.nameInput.fill(name);
   }
 }

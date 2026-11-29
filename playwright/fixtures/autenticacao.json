@@ -1,0 +1,28 @@
+{
+  "countries": ["India", "United States", "Canada", "Australia", "Israel", "New Zealand", "Singapore"],
+  "defaultCountry": "India",
+  "months": [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ],
+  "birthDateSelect": { "daysInMonth": 31, "newestYear": 2021, "oldestYear": 1900 },
+  "boundaryBirthDate": { "day": "31", "month": "December", "year": "1900" },
+  "optionalFields": { "company": "Empresa de Testes LTDA", "address2": "Bloco B, Apto 42", "country": "Singapore" },
+  "editedName": "Nome Editado na Etapa Dois",
+  "secondAccountName": "Segunda Conta QA",
+  "renamedViaApi": "Nome Renomeado via API",
+  "specialPassword": "Ção!@#$%^&*()_+-=[]{};:'\",.<>?/\\|`~ 密码 ñ 🔐",
+  "rejectedNewPassword": "NovaSenha456#",
+  "echoedPassword": "SenhaQueNaoDeveriaVoltar987",
+  "weakPassword": "1",
+  "blankValue": "   ",
+  "longFieldLength": 1000,
+  "longNameLength": 300,
+  "longPasswordLength": 200,
+  "htmlInjectionName": "<b id='xss-probe'>Neg</b><script>window.__xssProbe=1</script>",
+  "requiredAccountFields": ["name", "last_name", "address", "state", "city", "zipcode", "mobile_number"],
+  "messages": {
+    "accountNotFound": "Account not found with this email, try another email!",
+    "updateAccountNotFound": "Account not found!"
+  }
+}

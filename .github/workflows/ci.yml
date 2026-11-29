@@ -31,9 +31,6 @@ jobs:
           node-version: 20
           cache: "npm"
 
-      # O runner ubuntu-latest (24.04) nao traz todas as libs que o Electron do
-      # Cypress precisa. Os nomes com sufixo t64 sao do 24.04; o fallback cobre
-      # o 22.04 caso o runner mude.
       - name: Instalar dependências de sistema do Cypress
         run: |
           DEPS_24='libgtk-3-0t64 libasound2t64'
@@ -54,9 +51,6 @@ jobs:
       - name: Instalar dependências do projeto
         run: npm ci
 
-      # npm ci restaurado do cache pode pular o postinstall do Cypress, o que
-      # deixa o pacote instalado sem o binario. Estes dois passos garantem o
-      # binario e falham cedo, com mensagem clara, se algo estiver faltando.
       - name: Instalar binário do Cypress
         run: npx cypress install
 

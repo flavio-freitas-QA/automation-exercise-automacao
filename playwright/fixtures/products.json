@@ -20,5 +20,22 @@
     "availability": "In Stock",
     "condition": "New",
     "brand": "Polo"
+  },
+  "cart": {
+    "productA": {
+      "id": 1,
+      "name": "Blue Top",
+      "price": 500
+    },
+    "productB": {
+      "id": 2,
+      "name": "Men Tshirt",
+      "price": 400
+    },
+    "productC": {
+      "id": 3,
+      "name": "Sleeveless Dress",
+      "price": 1000
+    }
   }
 }

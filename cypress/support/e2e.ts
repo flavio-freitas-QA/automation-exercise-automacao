@@ -1,11 +1,6 @@
 import "./commands";
 import { resetTrackedAccounts, deleteTrackedAccounts } from "./accounts";
 
-// O site carrega scripts de anúncios (Google Ads) que disparam erros de
-// terceiros — cross-origin, chegam como "Script error". O handler antigo
-// (`() => false`) engolia QUALQUER erro, inclusive um TypeError legítimo da
-// aplicação; agora só os erros de anúncio são ignorados (padrão do dia 007
-// do sauce-demo).
 Cypress.on("uncaught:exception", (err) => {
   if (/Script error|adsbygoogle|googlesyndication|doubleclick/i.test(err.message)) {
     return false;
@@ -13,8 +8,13 @@ Cypress.on("uncaught:exception", (err) => {
   return true;
 });
 
-// Limpeza pós-teste global e à prova de falha: toda conta registrada por
-// `uniqueEmail()` é excluída via API mesmo quando o teste falha no meio.
+const AD_URL_PATTERN =
+  /googlesyndication\.com|doubleclick\.net|adtrafficquality\.google|googletagmanager\.com|google-analytics\.com|googleadservices\.com|adsbygoogle\.js/;
+
+beforeEach(() => {
+  cy.intercept(AD_URL_PATTERN, { statusCode: 204, body: "" });
+});
+
 beforeEach(() => {
   resetTrackedAccounts();
 });

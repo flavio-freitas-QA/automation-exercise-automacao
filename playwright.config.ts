@@ -1,11 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const API_TESTS = /tests[\\/]api[\\/].*\.spec\.ts$/;
+
 export default defineConfig({
   testDir: "./playwright/tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  workers: process.env.CI ? 2 : 3,
   reporter: [
     ["html", { outputFolder: "playwright-report", open: "never" }],
     ["json", { outputFile: "playwright-report/results.json" }],
@@ -17,7 +19,8 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "chromium", testIgnore: API_TESTS, use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", testIgnore: API_TESTS, use: { ...devices["Desktop Firefox"] } },
+    { name: "api", testMatch: API_TESTS },
   ],
 });

@@ -1,29 +1,62 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, BrowserContext, Page } from "@playwright/test";
 import { AccountData, createAccountViaApi, deleteAccountViaApi } from "./api";
 import accountFixture from "../fixtures/account.json";
 
-/**
- * Fixture de contas com limpeza automática e à prova de falha.
- *
- * O AutomationExercise persiste contas de verdade no banco do site. A limpeza
- * antiga ficava no fim do corpo de cada teste — se uma asserção anterior
- * falhasse, a conta vazava. O teardown desta fixture roda mesmo quando o
- * teste falha, excluindo via API toda conta registrada.
- */
+const AD_URL_FRAGMENTS = [
+  "googlesyndication.com",
+  "doubleclick.net",
+  "adtrafficquality.google",
+  "googletagmanager.com",
+  "google-analytics.com",
+  "googleadservices.com",
+  "adsbygoogle.js",
+];
+
+const GATEWAY_ERRORS = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526]);
+const GOTO_ATTEMPTS = 3;
+
+function retryGatewayErrors(page: Page) {
+  const goto = page.goto.bind(page);
+  page.goto = async (url, options) => {
+    for (let attempt = 1; ; attempt++) {
+      const response = await goto(url, options);
+      if (!response || !GATEWAY_ERRORS.has(response.status()) || attempt === GOTO_ATTEMPTS) {
+        return response;
+      }
+      await page.waitForTimeout(1000 * attempt);
+    }
+  };
+}
+
+export async function prepareContext(context: BrowserContext) {
+  await context.route(
+    (url) => AD_URL_FRAGMENTS.some((fragment) => url.href.includes(fragment)),
+    (route) => route.abort()
+  );
+  context.pages().forEach(retryGatewayErrors);
+  context.on("page", retryGatewayErrors);
+}
+
 type AccountsFixture = {
   accounts: {
-    /**
-     * Gera um e-mail único e já o registra para limpeza pós-teste.
-     * workerIndex + sufixo aleatório evitam a colisão de Date.now() entre os
-     * projetos chromium/firefox rodando o mesmo teste em paralelo.
-     */
     newEmail(prefix: string): string;
-    /** Cria uma conta via API (setup programático) e retorna o e-mail. */
     createViaApi(prefix: string, account?: AccountData): Promise<string>;
   };
 };
 
-export const test = base.extend<AccountsFixture>({
+type AdBlockFixture = {
+  adBlock: void;
+};
+
+export const test = base.extend<AccountsFixture & AdBlockFixture>({
+  adBlock: [
+    async ({ context }, use) => {
+      await prepareContext(context);
+      await use();
+    },
+    { auto: true },
+  ],
+
   accounts: async ({ request }, use, testInfo) => {
     const tracked: { email: string; password: string }[] = [];
 
@@ -43,7 +76,6 @@ export const test = base.extend<AccountsFixture>({
       },
     });
 
-    // Teardown: roda mesmo com o teste vermelho — nenhuma conta vaza
     for (const { email, password } of tracked) {
       await deleteAccountViaApi(request, email, password);
     }
@@ -52,12 +84,6 @@ export const test = base.extend<AccountsFixture>({
 
 export { expect };
 
-/**
- * Asserção de validação HTML5: o browser deve marcar o campo como inválido,
- * impedindo o submit. Substitui a checagem antiga de "existe um input de
- * e-mail na página" — que passava trivialmente em QUALQUER página do site,
- * porque o rodapé de Subscription tem um input de e-mail (inclusive na 404).
- */
 export async function expectHtml5Invalid(locator: import("@playwright/test").Locator) {
   const isValid = await locator.evaluate((el) => (el as HTMLInputElement).checkValidity());
   expect(isValid, "campo deve ser inválido para o browser bloquear o submit").toBe(false);

@@ -10,8 +10,6 @@ export default defineConfig({
     viewportHeight: 720,
     video: false,
     screenshotOnRunFailure: true,
-    // O site carrega anúncios pesados — o carregamento de página é lento,
-    // mas os elementos respondem rápido depois de renderizados.
     defaultCommandTimeout: 10000,
     pageLoadTimeout: 60000,
     retries: {

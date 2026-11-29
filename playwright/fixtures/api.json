@@ -1,0 +1,268 @@
+{
+  "messages": {
+    "methodNotSupported": "This request method is not supported.",
+    "userExists": "User exists!",
+    "userNotFound": "User not found!",
+    "loginParamsMissing": "Bad request, email or password parameter is missing in POST request.",
+    "userCreated": "User created!",
+    "emailAlreadyExists": "Email already exists!",
+    "accountDeleted": "Account deleted!",
+    "accountNotFound": "Account not found!",
+    "userUpdated": "User updated!",
+    "userDetailNotFound": "Account not found with this email, try another email!"
+  },
+  "fullAccount": {
+    "name": "Flavio API Completo",
+    "title": "Mrs",
+    "birth_date": "21",
+    "birth_month": "March",
+    "birth_year": "1990",
+    "firstname": "Flavia",
+    "lastname": "Freitas API",
+    "company": "QA Portfolio Ltda",
+    "address1": "Avenida da API, 1000",
+    "address2": "Sala 42",
+    "country": "Canada",
+    "zipcode": "H2X 1Y4",
+    "state": "Quebec",
+    "city": "Montreal",
+    "mobile_number": "5145550199"
+  },
+  "updatedFields": {
+    "name": "Flavio API Atualizado",
+    "title": "Miss",
+    "birth_date": "02",
+    "birth_month": "December",
+    "birth_year": "1985",
+    "firstname": "Flavia Atualizada",
+    "lastname": "Freitas Nova",
+    "company": "Nova Empresa QA",
+    "address1": "Rua Atualizada, 77",
+    "address2": "Bloco B",
+    "country": "Singapore",
+    "zipcode": "018956",
+    "state": "Central",
+    "city": "Singapore",
+    "mobile_number": "6590001111"
+  },
+  "partialUpdate": {
+    "city": "Cidade Parcial"
+  },
+  "nonDomainValues": {
+    "title": "Banana",
+    "birth_date": "99",
+    "birth_month": "Foo",
+    "birth_year": "abc",
+    "country": "Narnia",
+    "mobile_number": "abc"
+  },
+  "injectionPayload": "' OR '1'='1",
+  "requiredCreateFields": [
+    "name",
+    "email",
+    "password",
+    "firstname",
+    "lastname",
+    "address1",
+    "country",
+    "zipcode",
+    "state",
+    "city",
+    "mobile_number"
+  ],
+  "optionalCreateFields": [
+    "title",
+    "birth_date",
+    "birth_month",
+    "birth_year",
+    "company",
+    "address2"
+  ],
+  "userTypes": [
+    "Women",
+    "Men",
+    "Kids"
+  ],
+  "search": {
+    "term": "top",
+    "caseVariants": [
+      "TOP",
+      "Top",
+      "tOp"
+    ],
+    "oracleTerms": [
+      "top",
+      "tshirt",
+      "jean",
+      "dress",
+      "saree",
+      "polo",
+      "women",
+      "kids"
+    ],
+    "brandOnlyTerm": "polo",
+    "userTypeOnlyTerm": "women",
+    "noResultsTerm": "xyzabc123",
+    "literalTerms": [
+      "%",
+      "_",
+      "'",
+      "<script>",
+      "top%"
+    ],
+    "paddedTerm": " top"
+  },
+  "unsupportedMethods": {
+    "inContract": [
+      {
+        "method": "PUT",
+        "path": "/api/productsList"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/productsList"
+      },
+      {
+        "method": "POST",
+        "path": "/api/brandsList"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/brandsList"
+      },
+      {
+        "method": "GET",
+        "path": "/api/searchProduct"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/searchProduct"
+      },
+      {
+        "method": "GET",
+        "path": "/api/verifyLogin"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/verifyLogin"
+      },
+      {
+        "method": "POST",
+        "path": "/api/getUserDetailByEmail"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/getUserDetailByEmail",
+        "params": {
+          "email": "usuario_que_nao_existe@example.com"
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/getUserDetailByEmail",
+        "params": {
+          "email": "usuario_que_nao_existe@example.com"
+        }
+      }
+    ],
+    "outOfContract": [
+      {
+        "method": "GET",
+        "path": "/api/createAccount"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/createAccount"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/createAccount"
+      },
+      {
+        "method": "GET",
+        "path": "/api/deleteAccount"
+      },
+      {
+        "method": "POST",
+        "path": "/api/deleteAccount"
+      },
+      {
+        "method": "PUT",
+        "path": "/api/deleteAccount"
+      },
+      {
+        "method": "GET",
+        "path": "/api/updateAccount"
+      },
+      {
+        "method": "POST",
+        "path": "/api/updateAccount"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/updateAccount"
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/productsList"
+      }
+    ]
+  },
+  "jsonEndpoints": [
+    {
+      "method": "GET",
+      "path": "/api/productsList"
+    },
+    {
+      "method": "GET",
+      "path": "/api/brandsList"
+    },
+    {
+      "method": "POST",
+      "path": "/api/searchProduct",
+      "form": {
+        "search_product": "top"
+      }
+    }
+  ],
+  "responseTime": {
+    "maxMs": 8000,
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/productsList",
+        "expectedCode": 200
+      },
+      {
+        "method": "GET",
+        "path": "/api/brandsList",
+        "expectedCode": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/searchProduct",
+        "form": {
+          "search_product": "top"
+        },
+        "expectedCode": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/verifyLogin",
+        "form": {
+          "email": "usuario_que_nao_existe@example.com",
+          "password": "x"
+        },
+        "expectedCode": 404
+      },
+      {
+        "method": "GET",
+        "path": "/api/getUserDetailByEmail",
+        "params": {
+          "email": "usuario_que_nao_existe@example.com"
+        },
+        "expectedCode": 404
+      }
+    ]
+  }
+}

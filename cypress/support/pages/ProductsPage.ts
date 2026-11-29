@@ -1,7 +1,3 @@
-// Page Object do catálogo (/products): grid de produtos, busca e navegação
-// por categoria/marca. O grid não tem data-qa — a âncora estável é a
-// estrutura .features_items / .productinfo (nome duplicado no overlay do
-// card, por isso os seletores miram só o .productinfo).
 class ProductsPage {
   visit() {
     cy.visit("/products", { failOnStatusCode: false });
@@ -15,15 +11,6 @@ class ProductsPage {
     return cy.get(".features_items .productinfo p");
   }
 
-
-  /**
-   * Nomes dos produtos do grid, lidos da cópia do OVERLAY de hover
-   * (.product-overlay p). Os auto-ads do Google reescrevem o <p> visível do
-   * card de forma não determinística — transformam palavras do nome em links
-   * de tópicos, ora truncando ("Men Tshirt" vira "Men" + link), ora anexando
-   * lixo ("...PinkT-Shirts"). A cópia do overlay fica oculta até o hover e o
-   * script de anúncios não a toca.
-   */
   getProductNamesText() {
     return cy.get(".features_items .product-overlay p").then(($els) =>
       $els.toArray().map((el) => (el.textContent ?? "").trim().replace(/\s+/g, " "))
@@ -42,7 +29,18 @@ class ProductsPage {
     return cy.get("h2.title.text-center").first();
   }
 
-  // --- Busca ---
+  addToCartFromGrid(productId: number) {
+    cy.get(`.features_items .productinfo a.add-to-cart[data-product-id='${productId}']`).click();
+  }
+
+  getRecommendedActiveAddToCartButtons() {
+    return cy.get(".recommended_items .item.active a.add-to-cart");
+  }
+
+  getRecommendedSection() {
+    return cy.get(".recommended_items");
+  }
+
   search(term: string) {
     if (term) {
       cy.get("#search_product").clear().type(term);
@@ -52,18 +50,15 @@ class ProductsPage {
     cy.get("#submit_search").click();
   }
 
-  // --- Sidebar de categorias (accordion Women/Men/Kids) ---
   openCategory(user: string, category: string) {
     cy.get(".category-products").contains("a", user).click();
     cy.get(`#${user}`).contains("a", category).click();
   }
 
-  // --- Sidebar de marcas ---
   openBrand(brand: string) {
     cy.get(".brands_products").contains("a", brand).click();
   }
 
-  /** Lê o contador "(n)" exibido na sidebar ao lado da marca. */
   getBrandSidebarCount(brand: string) {
     return cy
       .get(".brands_products a")
@@ -71,6 +66,93 @@ class ProductsPage {
       .find("span")
       .invoke("text")
       .then((text) => Number(text.replace(/[()]/g, "")));
+  }
+
+  visitCategory(id: number) {
+    cy.visit(`/category_products/${id}`, { failOnStatusCode: false });
+  }
+
+  visitBrand(brand: string) {
+    cy.visit(`/brand_products/${brand}`, { failOnStatusCode: false });
+  }
+
+  visitSearch(term: string) {
+    cy.visit(`/products?search=${encodeURIComponent(term)}`, { failOnStatusCode: false });
+  }
+
+  getSearchInput() {
+    return cy.get("#search_product");
+  }
+
+  getSearchButton() {
+    return cy.get("#submit_search");
+  }
+
+  getGridProductIds() {
+    return cy
+      .get(".features_items .productinfo a.add-to-cart")
+      .then(($els) => $els.toArray().map((el) => Number(el.getAttribute("data-product-id"))));
+  }
+
+  getGridProductIdsSorted() {
+    return this.getGridProductIds().then((ids) => [...ids].sort((a, b) => a - b));
+  }
+
+  getGridPrices() {
+    return cy.get(".features_items .productinfo").then(($cards) =>
+      $cards.toArray().map((card) => ({
+        id: Number(card.querySelector("a.add-to-cart")?.getAttribute("data-product-id")),
+        price: (card.querySelector("h2")?.textContent ?? "").trim(),
+      }))
+    );
+  }
+
+  getGridImages() {
+    return cy.get(".features_items .productinfo img");
+  }
+
+  getViewProductLinks() {
+    return cy.get(".features_items .choose a");
+  }
+
+  openViewProduct(productId: number) {
+    cy.get(`.features_items .choose a[href='/product_details/${productId}']`).click();
+  }
+
+  getCategoryToggle(user: string) {
+    return cy.get(`.category-products a[href='#${user}']`);
+  }
+
+  getCategoryPanel(user: string) {
+    return cy.get(`.category-products #${user}`);
+  }
+
+  getCategoryUserTypes() {
+    return cy
+      .get(".category-products .panel-title a")
+      .then(($els) => $els.toArray().map((el) => (el.textContent ?? "").trim()));
+  }
+
+  getSubcategoryNames(user: string) {
+    return cy
+      .get(`.category-products #${user} li a`)
+      .then(($els) => $els.toArray().map((el) => (el.textContent ?? "").trim()));
+  }
+
+  getSidebarBrands() {
+    return cy.get(".brands_products li a").then(($els) =>
+      $els.toArray().map((el) => {
+        const countText = el.querySelector("span")?.textContent ?? "";
+        return {
+          name: (el.textContent ?? "").replace(countText, "").trim(),
+          count: Number(countText.replace(/[()]/g, "")),
+        };
+      })
+    );
+  }
+
+  getBrandsSidebar() {
+    return cy.get(".brands_products");
   }
 }
 

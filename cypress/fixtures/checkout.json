@@ -1,0 +1,41 @@
+{
+  "addressExtras": {
+    "company": "ACME QA Ltda",
+    "address2": "Apto 45, Bloco B"
+  },
+  "title": "Mr",
+  "card": {
+    "nameOnCard": "Flavio Freitas",
+    "cardNumber": "4111111111111111",
+    "cvc": "123",
+    "expiryMonth": "12",
+    "expiryYear": "2030"
+  },
+  "invalidCard": {
+    "nameOnCard": "1",
+    "cardNumber": "abcd",
+    "cvc": "x",
+    "expiryMonth": "99",
+    "expiryYear": "1900"
+  },
+  "blankCard": {
+    "nameOnCard": " ",
+    "cardNumber": " ",
+    "cvc": " ",
+    "expiryMonth": " ",
+    "expiryYear": " "
+  },
+  "order": {
+    "items": [
+      { "id": 1, "name": "Blue Top", "category": "Women > Tops", "price": 500, "quantity": 3 },
+      { "id": 2, "name": "Men Tshirt", "category": "Men > Tshirts", "price": 400, "quantity": 2 },
+      { "id": 3, "name": "Sleeveless Dress", "category": "Women > Dress", "price": 1000, "quantity": 1 }
+    ]
+  },
+  "comment": "Entregar no portão lateral, por favor. Pedido de teste do portfólio.",
+  "forgedInvoiceAmount": 1,
+  "forgedPaymentDoneAmount": 777,
+  "cartSearch": {
+    "term": "jeans"
+  }
+}

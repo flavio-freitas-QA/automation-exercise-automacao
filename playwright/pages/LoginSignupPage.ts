@@ -1,8 +1,5 @@
 import { Page, Locator } from "@playwright/test";
 
-// Page Object da tela unificada de Login / Signup do AutomationExercise.
-// O site usa atributos data-qa como estratégia de seletor (diferente do
-// data-test usado no Sauce Demo).
 export class LoginSignupPage {
   readonly page: Page;
   readonly loginEmailInput: Locator;
@@ -30,7 +27,6 @@ export class LoginSignupPage {
     await this.page.goto("/login");
   }
 
-  // --- Login ---
   async fillLoginEmail(email: string) {
     await this.loginEmailInput.fill(email);
   }
@@ -54,7 +50,6 @@ export class LoginSignupPage {
     return this.page.getByText("Your email or password is incorrect!");
   }
 
-  // --- Signup (etapa 1: nome + e-mail) ---
   async fillSignupName(name: string) {
     await this.signupNameInput.fill(name);
   }
@@ -78,12 +73,51 @@ export class LoginSignupPage {
     return this.page.getByText("Email Address already exist!");
   }
 
-  // --- Sessão ---
   async logout() {
     await this.logoutLink.click();
   }
 
   getLoggedInUser(name: string): Locator {
     return this.page.getByText(`Logged in as ${name}`);
+  }
+
+  get loginForm(): Locator {
+    return this.page.locator(".login-form");
+  }
+
+  get signupForm(): Locator {
+    return this.page.locator(".signup-form");
+  }
+
+  get loginFormTitle(): Locator {
+    return this.page.locator(".login-form h2");
+  }
+
+  get signupFormTitle(): Locator {
+    return this.page.locator(".signup-form h2");
+  }
+
+  get navbar(): Locator {
+    return this.page.locator(".shop-menu");
+  }
+
+  get navbarLoggedInAs(): Locator {
+    return this.page.locator(".shop-menu a", { hasText: "Logged in as" });
+  }
+
+  get navbarSignupLoginLink(): Locator {
+    return this.page.locator(".shop-menu a[href='/login']");
+  }
+
+  get navbarLogoutLink(): Locator {
+    return this.page.locator(".shop-menu a[href='/logout']");
+  }
+
+  get deleteAccountLink(): Locator {
+    return this.page.locator(".shop-menu a[href='/delete_account']");
+  }
+
+  async clickDeleteAccount() {
+    await this.deleteAccountLink.click();
   }
 }

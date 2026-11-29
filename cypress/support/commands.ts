@@ -2,15 +2,6 @@
 import type { AccountData } from "./types";
 import { toApiPayload } from "./accounts";
 
-// A API do AutomationExercise responde sempre status HTTP 200 — o código real
-// vem no campo `responseCode` do corpo (descoberta do dia 001). Por isso os
-// comandos abaixo validam o corpo, nunca o status.
-
-/**
- * Cria uma conta via API (POST /api/createAccount) — setup programático para
- * testes em que o cadastro é só pré-condição, não o objeto do teste.
- * Equivalente ao login programático do dia 007 do sauce-demo.
- */
 Cypress.Commands.add("createAccountViaApi", (email: string, account: AccountData) => {
   cy.request({
     method: "POST",
@@ -24,7 +15,6 @@ Cypress.Commands.add("createAccountViaApi", (email: string, account: AccountData
     });
 });
 
-/** Atualiza a conta via API (PUT /api/updateAccount). */
 Cypress.Commands.add("updateAccountViaApi", (email: string, account: AccountData) => {
   cy.request({
     method: "PUT",
@@ -38,7 +28,6 @@ Cypress.Commands.add("updateAccountViaApi", (email: string, account: AccountData
     });
 });
 
-/** Busca os dados persistidos da conta (GET /api/getUserDetailByEmail). */
 Cypress.Commands.add("getUserByEmail", (email: string) => {
   return cy
     .request({
@@ -54,8 +43,6 @@ Cypress.Commands.add("getUserByEmail", (email: string) => {
     });
 });
 
-
-/** Produto como retornado pela API do site (campos usados nos testes). */
 export type ApiProduct = {
   id: number;
   name: string;
@@ -64,7 +51,6 @@ export type ApiProduct = {
   category: { usertype: { usertype: string }; category: string };
 };
 
-/** Lista completa de produtos (GET /api/productsList). */
 Cypress.Commands.add("getProductsApi", () => {
   return cy
     .request("GET", "/api/productsList")
@@ -76,7 +62,6 @@ Cypress.Commands.add("getProductsApi", () => {
     });
 });
 
-/** Busca de produtos (POST /api/searchProduct). */
 Cypress.Commands.add("searchProductsApi", (term: string) => {
   return cy
     .request({
@@ -93,19 +78,21 @@ Cypress.Commands.add("searchProductsApi", (term: string) => {
     });
 });
 
+Cypress.Commands.add("seedCart", (productIds: number[]) => {
+  productIds.forEach((id) => {
+    cy.request("GET", `/add_to_cart/${id}`).its("status").should("eq", 200);
+  });
+});
+
 declare global {
   namespace Cypress {
     interface Chainable {
-      /** Cria uma conta via API — setup rápido quando o cadastro não é o objeto do teste. */
       createAccountViaApi(email: string, account: AccountData): Chainable<void>;
-      /** Atualiza os dados da conta via API. */
       updateAccountViaApi(email: string, account: AccountData): Chainable<void>;
-      /** Retorna os dados persistidos da conta, validando responseCode 200. */
       getUserByEmail(email: string): Chainable<Record<string, string | number>>;
-      /** Lista completa de produtos via API. */
       getProductsApi(): Chainable<ApiProduct[]>;
-      /** Busca de produtos via API. */
       searchProductsApi(term: string): Chainable<ApiProduct[]>;
+      seedCart(productIds: number[]): Chainable<void>;
     }
   }
 }

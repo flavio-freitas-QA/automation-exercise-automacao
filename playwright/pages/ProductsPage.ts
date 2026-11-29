@@ -1,9 +1,5 @@
 import { Page, Locator } from "@playwright/test";
 
-// Page Object do catálogo (/products): grid de produtos, busca e navegação
-// por categoria/marca. O grid não tem data-qa — a âncora estável é a
-// estrutura .features_items / .productinfo (nome duplicado no overlay do
-// card, por isso os seletores miram só o .productinfo).
 export class ProductsPage {
   readonly page: Page;
   readonly productCards: Locator;
@@ -25,15 +21,6 @@ export class ProductsPage {
     await this.page.goto("/products");
   }
 
-
-  /**
-   * Nomes dos produtos do grid, lidos da cópia do OVERLAY de hover
-   * (.product-overlay p). Os auto-ads do Google reescrevem o <p> visível do
-   * card de forma não determinística — transformam palavras do nome em links
-   * de tópicos, ora truncando ("Men Tshirt" vira "Men" + link), ora anexando
-   * lixo ("...PinkT-Shirts"). A cópia do overlay fica oculta até o hover e o
-   * script de anúncios não a toca.
-   */
   async productNamesText(): Promise<string[]> {
     return this.page
       .locator(".features_items .product-overlay p")
@@ -48,29 +35,110 @@ export class ProductsPage {
     return this.page.locator(".features_items .productinfo img").first();
   }
 
-  // --- Busca ---
+  async addToCartFromGrid(productId: number) {
+    await this.page
+      .locator(`.features_items .productinfo a.add-to-cart[data-product-id='${productId}']`)
+      .click();
+  }
+
   async search(term: string) {
     await this.searchInput.fill(term);
     await this.searchButton.click();
   }
 
-  // --- Sidebar de categorias (accordion Women/Men/Kids) ---
   async openCategory(user: string, category: string) {
-    await this.page.locator(".category-products").getByRole("link", { name: user }).click();
+    await this.page.locator(`.category-products a[href='#${user}']`).click();
     await this.page.locator(`#${user}`).getByRole("link", { name: category }).click();
   }
 
-  // --- Sidebar de marcas ---
   async openBrand(brand: string) {
     await this.page.locator(".brands_products a", { hasText: brand }).click();
   }
 
-  /** Lê o contador "(n)" exibido na sidebar ao lado da marca. */
   async getBrandSidebarCount(brand: string): Promise<number> {
     const text = await this.page
       .locator(".brands_products a", { hasText: brand })
       .locator("span")
       .textContent();
     return Number((text ?? "").replace(/[()]/g, ""));
+  }
+
+  get gridImages(): Locator {
+    return this.page.locator(".features_items .productinfo img");
+  }
+
+  get viewProductLinks(): Locator {
+    return this.page.locator(".features_items .choose a");
+  }
+
+  get brandsSidebar(): Locator {
+    return this.page.locator(".brands_products");
+  }
+
+  async visitCategory(id: number) {
+    return this.page.goto(`/category_products/${id}`);
+  }
+
+  async visitBrand(brand: string) {
+    return this.page.goto(`/brand_products/${brand}`);
+  }
+
+  async visitSearch(term: string) {
+    return this.page.goto(`/products?search=${encodeURIComponent(term)}`);
+  }
+
+  async gridProductIds(): Promise<number[]> {
+    return this.page
+      .locator(".features_items .productinfo a.add-to-cart")
+      .evaluateAll((els) => els.map((el) => Number(el.getAttribute("data-product-id"))));
+  }
+
+  async gridProductIdsSorted(): Promise<number[]> {
+    return (await this.gridProductIds()).sort((a, b) => a - b);
+  }
+
+  async gridPrices(): Promise<{ id: number; price: string }[]> {
+    return this.page.locator(".features_items .productinfo").evaluateAll((cards) =>
+      cards.map((card) => ({
+        id: Number(card.querySelector("a.add-to-cart")?.getAttribute("data-product-id")),
+        price: (card.querySelector("h2")?.textContent ?? "").trim(),
+      }))
+    );
+  }
+
+  async openViewProduct(productId: number) {
+    await this.page.locator(`.features_items .choose a[href='/product_details/${productId}']`).click();
+  }
+
+  categoryToggle(user: string): Locator {
+    return this.page.locator(`.category-products a[href='#${user}']`);
+  }
+
+  categoryPanel(user: string): Locator {
+    return this.page.locator(`.category-products #${user}`);
+  }
+
+  async categoryUserTypes(): Promise<string[]> {
+    return this.page
+      .locator(".category-products .panel-title a")
+      .evaluateAll((els) => els.map((el) => (el.textContent ?? "").trim()));
+  }
+
+  async subcategoryNames(user: string): Promise<string[]> {
+    return this.categoryPanel(user)
+      .locator("li a")
+      .evaluateAll((els) => els.map((el) => (el.textContent ?? "").trim()));
+  }
+
+  async sidebarBrands(): Promise<{ name: string; count: number }[]> {
+    return this.page.locator(".brands_products li a").evaluateAll((els) =>
+      els.map((el) => {
+        const countText = el.querySelector("span")?.textContent ?? "";
+        return {
+          name: (el.textContent ?? "").replace(countText, "").trim(),
+          count: Number(countText.replace(/[()]/g, "")),
+        };
+      })
+    );
   }
 }

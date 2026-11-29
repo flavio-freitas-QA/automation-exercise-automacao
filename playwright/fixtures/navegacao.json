@@ -1,0 +1,126 @@
+{
+  "home": {
+    "title": "Automation Exercise",
+    "heroText": "Full-Fledged practice website for Automation Engineers",
+    "slides": 3,
+    "sections": ["Category", "Brands", "Features Items", "recommended items"],
+    "copyright": "Copyright © 2021 All rights reserved",
+    "subscriptionHeading": "Subscription",
+    "viewProductId": 1
+  },
+  "recommended": {
+    "slides": [
+      [1, 2, 3],
+      [4, 5, 6]
+    ],
+    "buggyProductId": 3
+  },
+  "navbar": {
+    "activeColor": "rgb(255, 165, 0)",
+    "guestLinks": [
+      { "label": "Home", "href": "/" },
+      { "label": "Products", "href": "/products" },
+      { "label": "Cart", "href": "/view_cart" },
+      { "label": "Signup / Login", "href": "/login" },
+      { "label": "Test Cases", "href": "/test_cases" },
+      { "label": "API Testing", "href": "/api_list" },
+      { "label": "Video Tutorials", "href": "https://www.youtube.com/c/AutomationExercise" },
+      { "label": "Contact us", "href": "/contact_us" }
+    ],
+    "loggedOnlyLinks": [
+      { "label": "Logout", "href": "/logout" },
+      { "label": "Delete Account", "href": "/delete_account" }
+    ],
+    "loggedHrefs": ["/", "/products", "/view_cart", "/logout", "/delete_account", "/test_cases", "/api_list", "https://www.youtube.com/c/AutomationExercise", "/contact_us", null],
+    "loggedOnlyColor": "rgb(165, 42, 42)",
+    "videoTutorials": { "href": "https://www.youtube.com/c/AutomationExercise", "host": "www.youtube.com" }
+  },
+  "pages": [
+    { "id": "NAV-16", "label": "Products", "from": "/", "href": "/products", "title": "Automation Exercise - All Products", "headingSelector": ".features_items h2.title", "heading": "All Products" },
+    { "id": "NAV-17", "label": "Cart", "from": "/", "href": "/view_cart", "title": null, "headingSelector": ".breadcrumb li.active", "heading": "Shopping Cart" },
+    { "id": "NAV-18", "label": "Signup / Login", "from": "/", "href": "/login", "title": "Automation Exercise - Signup / Login", "headingSelector": ".login-form h2", "heading": "Login to your account" },
+    { "id": "NAV-19", "label": "Test Cases", "from": "/", "href": "/test_cases", "title": "Automation Practice Website for UI Testing - Test Cases", "headingSelector": "h2.title", "heading": "Test Cases" },
+    { "id": "NAV-20", "label": "API Testing", "from": "/", "href": "/api_list", "title": "Automation Practice for API Testing", "headingSelector": "h2.title", "heading": "APIs List for practice" },
+    { "id": "NAV-21", "label": "Contact us", "from": "/test_cases", "href": "/contact_us", "title": "Automation Exercise - Contact Us", "headingSelector": ".contact-form h2.title", "heading": "Get In Touch" },
+    { "id": "NAV-22", "label": "Home", "from": "/products", "href": "/", "title": "Automation Exercise", "headingSelector": ".features_items h2.title", "heading": "Features Items" }
+  ],
+  "cartTab": { "href": "/view_cart", "currentTitle": "Automation Exercise - Checkout", "checkoutHref": "/checkout" },
+  "categories": [
+    { "name": "Women", "subcategories": [ { "name": "Dress", "id": 1 }, { "name": "Tops", "id": 2 }, { "name": "Saree", "id": 7 } ] },
+    { "name": "Men", "subcategories": [ { "name": "Tshirts", "id": 3 }, { "name": "Jeans", "id": 6 } ] },
+    { "name": "Kids", "subcategories": [ { "name": "Dress", "id": 4 }, { "name": "Tops & Shirts", "id": 5 } ] }
+  ],
+  "testCases": {
+    "expandIndex": 25,
+    "expandSteps": [
+      "1. Launch browser",
+      "2. Navigate to url 'http://automationexercise.com'",
+      "3. Verify that home page is visible successfully",
+      "4. Scroll down page to bottom",
+      "5. Verify 'SUBSCRIPTION' is visible",
+      "6. Click on arrow at bottom right side to move upward",
+      "7. Verify that page is scrolled up and 'Full-Fledged practice website for Automation Engineers' text is visible on screen"
+    ],
+    "titles": [
+      "Test Case 1: Register User",
+      "Test Case 2: Login User with correct email and password",
+      "Test Case 3: Login User with incorrect email and password",
+      "Test Case 4: Logout User",
+      "Test Case 5: Register User with existing email",
+      "Test Case 6: Contact Us Form",
+      "Test Case 7: Verify Test Cases Page",
+      "Test Case 8: Verify All Products and product detail page",
+      "Test Case 9: Search Product",
+      "Test Case 10: Verify Subscription in home page",
+      "Test Case 11: Verify Subscription in Cart page",
+      "Test Case 12: Add Products in Cart",
+      "Test Case 13: Verify Product quantity in Cart",
+      "Test Case 14: Place Order: Register while Checkout",
+      "Test Case 15: Place Order: Register before Checkout",
+      "Test Case 16: Place Order: Login before Checkout",
+      "Test Case 17: Remove Products From Cart",
+      "Test Case 18: View Category Products",
+      "Test Case 19: View & Cart Brand Products",
+      "Test Case 20: Search Products and Verify Cart After Login",
+      "Test Case 21: Add review on product",
+      "Test Case 22: Add to cart from Recommended items",
+      "Test Case 23: Verify address details in checkout page",
+      "Test Case 24: Download Invoice after purchase order",
+      "Test Case 25: Verify Scroll Up using 'Arrow' button and Scroll Down functionality",
+      "Test Case 26: Verify Scroll Up without 'Arrow' button and Scroll Down functionality"
+    ]
+  },
+  "apiList": {
+    "expandIndex": 6,
+    "apis": [
+      { "title": "API 1: Get All Products List", "url": "https://automationexercise.com/api/productsList", "method": "GET", "responseCode": 200 },
+      { "title": "API 2: POST To All Products List", "url": "https://automationexercise.com/api/productsList", "method": "POST", "responseCode": 405 },
+      { "title": "API 3: Get All Brands List", "url": "https://automationexercise.com/api/brandsList", "method": "GET", "responseCode": 200 },
+      { "title": "API 4: PUT To All Brands List", "url": "https://automationexercise.com/api/brandsList", "method": "PUT", "responseCode": 405 },
+      { "title": "API 5: POST To Search Product", "url": "https://automationexercise.com/api/searchProduct", "method": "POST", "responseCode": 200 },
+      { "title": "API 6: POST To Search Product without search_product parameter", "url": "https://automationexercise.com/api/searchProduct", "method": "POST", "responseCode": 400 },
+      { "title": "API 7: POST To Verify Login with valid details", "url": "https://automationexercise.com/api/verifyLogin", "method": "POST", "responseCode": 200 },
+      { "title": "API 8: POST To Verify Login without email parameter", "url": "https://automationexercise.com/api/verifyLogin", "method": "POST", "responseCode": 400 },
+      { "title": "API 9: DELETE To Verify Login", "url": "https://automationexercise.com/api/verifyLogin", "method": "DELETE", "responseCode": 405 },
+      { "title": "API 10: POST To Verify Login with invalid details", "url": "https://automationexercise.com/api/verifyLogin", "method": "POST", "responseCode": 404 },
+      { "title": "API 11: POST To Create/Register User Account", "url": "https://automationexercise.com/api/createAccount", "method": "POST", "responseCode": 201 },
+      { "title": "API 12: DELETE METHOD To Delete User Account", "url": "https://automationexercise.com/api/deleteAccount", "method": "DELETE", "responseCode": 200 },
+      { "title": "API 13: PUT METHOD To Update User Account", "url": "https://automationexercise.com/api/updateAccount", "method": "PUT", "responseCode": 200 },
+      { "title": "API 14: GET user account detail by email", "url": "https://automationexercise.com/api/getUserDetailByEmail", "method": "GET", "responseCode": 200 }
+    ],
+    "expandMessage": "Bad request, search_product parameter is missing in POST request."
+  },
+  "routes": {
+    "unknownSingleSegment": "/pagina-inexistente-portfolio",
+    "unknownNested": "/pagina/inexistente-portfolio",
+    "debugMarkers": ["Django tried these URL patterns", "DEBUG = True", "api/getUserDetailByEmail", "admin/"],
+    "trailingSlash": ["/products/", "/test_cases/", "/api_list/"],
+    "parked": {
+      "path": "/home",
+      "title": "Coming Soon",
+      "text": "Future home of something quite cool.",
+      "caseVariant": "/Home"
+    }
+  },
+  "mobile": { "width": 375, "height": 667 }
+}

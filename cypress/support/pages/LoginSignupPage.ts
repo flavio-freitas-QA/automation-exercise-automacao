@@ -1,12 +1,8 @@
-// Page Object da tela unificada de Login / Signup do AutomationExercise.
-// O site usa atributos data-qa como estratégia de seletor (diferente do
-// data-test usado no Sauce Demo).
 class LoginSignupPage {
   visit() {
     cy.visit("/login", { failOnStatusCode: false });
   }
 
-  // --- Login ---
   fillLoginEmail(email: string) {
     cy.get("[data-qa='login-email']").clear().type(email);
   }
@@ -38,13 +34,11 @@ class LoginSignupPage {
     return cy.get("[data-qa='login-password']");
   }
 
-  /** Asserta que a navegação continua na página de login (submit bloqueado). */
   checkOnLoginPage() {
     cy.url().should("include", "/login");
     cy.get("[data-qa='login-button']").should("be.visible");
   }
 
-  // --- Signup (etapa 1: nome + e-mail) ---
   fillSignupName(name: string) {
     cy.get("[data-qa='signup-name']").clear().type(name);
   }
@@ -76,7 +70,6 @@ class LoginSignupPage {
     return cy.get("[data-qa='signup-email']");
   }
 
-  // --- Sessão ---
   logout() {
     cy.get("a[href='/logout']").click();
   }
@@ -91,6 +84,66 @@ class LoginSignupPage {
 
   getSignupLoginLink() {
     return cy.get("a[href='/login']");
+  }
+
+  loginWithLiteralText(email: string, password: string) {
+    this.visit();
+    cy.get("[data-qa='login-email']").clear().type(email, { parseSpecialCharSequences: false });
+    cy.get("[data-qa='login-password']")
+      .clear()
+      .type(password, { parseSpecialCharSequences: false, delay: 0 });
+    this.submitLogin();
+  }
+
+  startSignupWithLiteralName(name: string, email: string) {
+    this.visit();
+    cy.get("[data-qa='signup-name']").clear().type(name, { parseSpecialCharSequences: false, delay: 0 });
+    this.fillSignupEmail(email);
+    this.submitSignup();
+  }
+
+  getLoginForm() {
+    return cy.get(".login-form");
+  }
+
+  getSignupForm() {
+    return cy.get(".signup-form");
+  }
+
+  getLoginFormTitle() {
+    return cy.get(".login-form h2");
+  }
+
+  getSignupFormTitle() {
+    return cy.get(".signup-form h2");
+  }
+
+  getNavbar() {
+    return cy.get(".shop-menu");
+  }
+
+  getNavbarLoggedInAs() {
+    return cy.get(".shop-menu").contains("a", "Logged in as");
+  }
+
+  getNavbarSignupLoginLink() {
+    return cy.get(".shop-menu a[href='/login']");
+  }
+
+  getNavbarLogoutLink() {
+    return cy.get(".shop-menu a[href='/logout']");
+  }
+
+  getDeleteAccountLink() {
+    return cy.get(".shop-menu a[href='/delete_account']");
+  }
+
+  clickDeleteAccount() {
+    this.getDeleteAccountLink().click();
+  }
+
+  clickSignupLoginLink() {
+    this.getNavbarSignupLoginLink().click();
   }
 }
 

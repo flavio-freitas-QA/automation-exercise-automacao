@@ -1,8 +1,5 @@
 import type { AccountData } from "../types";
 
-// Page Object da etapa "ENTER ACCOUNT INFORMATION" (segunda etapa do cadastro).
-// Formulário extenso — bom exemplo de preenchimento de formulário complexo,
-// algo que o Sauce Demo não tinha.
 class AccountInfoPage {
   selectTitle(title: "Mr" | "Mrs") {
     cy.get(`#id_gender${title === "Mr" ? 1 : 2}`).check({ force: true });
@@ -42,10 +39,6 @@ class AccountInfoPage {
     cy.get("[data-qa='mobile_number']").clear().type(data.mobileNumber);
   }
 
-  /**
-   * Preenche o formulário inteiro a partir do fixture e submete.
-   * Concentra o fluxo que antes estava copiado em 8 lugares nos specs.
-   */
   completeRegistration(account: AccountData, overrides: Partial<AccountData> = {}) {
     const data = { ...account, ...overrides };
     this.selectTitle("Mr");
@@ -67,8 +60,6 @@ class AccountInfoPage {
     cy.get("[data-qa='continue-button']").click();
   }
 
-  // --- Exclusão de conta via UI (o fluxo em si é objeto de teste no cenário 1;
-  // a limpeza de segurança fica com o afterEach global, via API) ---
   deleteAccount() {
     cy.visit("/delete_account", { failOnStatusCode: false });
   }
@@ -77,7 +68,6 @@ class AccountInfoPage {
     return cy.get("[data-qa='account-deleted']");
   }
 
-  // --- Campos expostos para asserções de validação HTML5 ---
   getPasswordField() {
     return cy.get("[data-qa='password']");
   }
@@ -86,10 +76,67 @@ class AccountInfoPage {
     return cy.get("[data-qa='first_name']");
   }
 
-  /** Asserta que a navegação continua na etapa de informações da conta. */
   checkOnSignupPage() {
     cy.url().should("include", "/signup");
     cy.get("[data-qa='create-account']").should("be.visible");
+  }
+
+  getAccountInfoTitle() {
+    return cy.contains("h2.title", /enter account information/i);
+  }
+
+  getAddressInfoTitle() {
+    return cy.contains("h2.title", /address information/i);
+  }
+
+  getNameField() {
+    return cy.get("[data-qa='name']");
+  }
+
+  getEmailField() {
+    return cy.get("[data-qa='email']");
+  }
+
+  fillName(name: string) {
+    cy.get("[data-qa='name']").clear().type(name);
+  }
+
+  getTitleRadio(title: "Mr" | "Mrs") {
+    return cy.get(`#id_gender${title === "Mr" ? 1 : 2}`);
+  }
+
+  checkNewsletter() {
+    cy.get("#newsletter").check();
+  }
+
+  checkSpecialOffers() {
+    cy.get("#optin").check();
+  }
+
+  getDaysSelect() {
+    return cy.get("[data-qa='days']");
+  }
+
+  getMonthsSelect() {
+    return cy.get("[data-qa='months']");
+  }
+
+  getYearsSelect() {
+    return cy.get("[data-qa='years']");
+  }
+
+  getCountrySelect() {
+    return cy.get("[data-qa='country']");
+  }
+
+  getField(dataQa: string) {
+    return cy.get(`[data-qa='${dataQa}']`);
+  }
+
+  fillFieldLiteral(dataQa: string, value: string) {
+    cy.get(`[data-qa='${dataQa}']`)
+      .clear()
+      .type(value, { parseSpecialCharSequences: false, delay: 0 });
   }
 }
 

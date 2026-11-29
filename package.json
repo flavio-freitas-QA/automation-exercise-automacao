@@ -9,7 +9,7 @@
     "pw:test": "playwright test",
     "pw:test:ui": "playwright test --ui",
     "pw:report": "playwright show-report",
-    "api:test": "newman run postman/collections/dia-001-api-automationexercise.postman_collection.json -e postman/environments/automationexercise.postman_environment.json",
+    "api:test": "newman run postman/collections/api-automationexercise.postman_collection.json -e postman/environments/automationexercise.postman_environment.json",
     "typecheck": "tsc --noEmit",
     "test:all": "npm run typecheck && npm run cy:run && npm run pw:test && npm run api:test"
   },

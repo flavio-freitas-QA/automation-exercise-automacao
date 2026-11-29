@@ -1,0 +1,100 @@
+{
+  "contactForm": {
+    "name": "Flavio QA",
+    "email": "flavio.portfolio.contato@example.com",
+    "subject": "Dúvida sobre pedido",
+    "message": "Olá! Esta mensagem foi enviada por um teste automatizado do portfólio de QA."
+  },
+  "upload": {
+    "fileName": "contato-anexo.txt"
+  },
+  "messages": {
+    "pageTitle": "Automation Exercise - Contact Us",
+    "getInTouch": "Get In Touch",
+    "note": "Below contact form is for testing purpose.",
+    "feedbackTitle": "Feedback For Us",
+    "feedbackEmail": "feedback@automationexercise.com",
+    "confirm": "Press OK to proceed!",
+    "contactSuccess": "Success! Your details have been submitted successfully.",
+    "subscriptionTitle": "SUBSCRIPTION",
+    "subscriptionSuccess": "You have been successfully subscribed!"
+  },
+  "subscriptionEmail": "flavio.portfolio.newsletter@example.com",
+  "invalidEmails": [
+    "flavio.com",
+    "flavio@",
+    "@exemplo.com",
+    "flavio@@exemplo.com",
+    "flavio@exemplo..com",
+    "flavio@-exemplo.com"
+  ],
+  "emailWithoutTld": "flavio@exemplo",
+  "emailWithSurroundingSpaces": "  flavio.portfolio.newsletter@example.com  ",
+  "subscriptionPages": [
+    {
+      "id": "SUB-03",
+      "path": "/products",
+      "label": "lista de produtos"
+    },
+    {
+      "id": "SUB-04",
+      "path": "/product_details/1",
+      "label": "detalhe de produto"
+    },
+    {
+      "id": "SUB-05",
+      "path": "/login",
+      "label": "login/cadastro"
+    },
+    {
+      "id": "SUB-06",
+      "path": "/contact_us",
+      "label": "Contact Us"
+    },
+    {
+      "id": "SUB-07",
+      "path": "/test_cases",
+      "label": "Test Cases"
+    },
+    {
+      "id": "SUB-08",
+      "path": "/products?search=top",
+      "label": "resultado de busca"
+    },
+    {
+      "id": "SUB-17",
+      "path": "/category_products/1",
+      "label": "categoria"
+    },
+    {
+      "id": "SUB-18",
+      "path": "/brand_products/Polo",
+      "label": "marca"
+    }
+  ],
+  "secondSubscriptionEmail": "flavio.portfolio.newsletter.segunda@example.com",
+  "whitespaceOnlyEmail": "   ",
+  "binaryAttachment": {
+    "fileName": "comprovante.xyz",
+    "mimeType": "application/octet-stream",
+    "bytes": [
+      0,
+      1,
+      2,
+      127,
+      128,
+      254,
+      255,
+      0
+    ]
+  },
+  "htmlInjection": {
+    "name": "<img src=\"x\" id=\"injetado-nome\" onerror=\"window.__xss = 'nome'\">",
+    "subject": "<b id=\"injetado-assunto\">negrito</b>",
+    "message": "<script>window.__xss = 'mensagem'</script><div id=\"injetado-mensagem\">oi</div>"
+  },
+  "mobileViewport": {
+    "width": 375,
+    "height": 667
+  }
+}
