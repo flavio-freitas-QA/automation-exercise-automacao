@@ -58,7 +58,7 @@ jobs:
         run: npx cypress verify
 
       - name: Rodar testes Cypress
-        run: npm run cy:run -- --browser chrome
+        run: npm run cy:run
 
       - name: Upload de screenshots em caso de falha
         uses: actions/upload-artifact@v4
